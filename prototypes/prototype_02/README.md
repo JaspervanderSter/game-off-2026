@@ -195,7 +195,9 @@ Each ending plays its own music, then shows the island medallion where the
 usual victory shows it (under the medallion, for the guard of honour), which
 leads back to the map. A replayed island boss ends on the usual
 victory. The bosses draw without their headwear through
-`OpponentArt.draw_bare`. `tools/journey_endings.tscn` plays the three endings
+`OpponentArt.draw_bare`. On the map, the first visit after an ending hides that
+boss's headwear layer (`WorldMap.bare_stage`, cleared when the next duel
+starts). `tools/journey_endings.tscn` plays the three endings
 from their last fight (keys 1 to 3, Space replays), with its own progress file.
 
 ## Screen layout (21 November 2026)

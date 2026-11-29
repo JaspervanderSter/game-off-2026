@@ -249,6 +249,8 @@ func choose_stage(index: int) -> void:
 	if phase != Phase.DIFFICULTY or not journey.available(index):
 		return
 	journey.selected = index
+	if map_screen != null:
+		map_screen.bare_stage = -1 # the bare boss was for that one visit
 	# The roads, rather than the former difficulty locks, grant access.
 	opponent = index
 	difficulty = OpponentDB.ai_level(index)
@@ -641,6 +643,10 @@ func _finish_round() -> void:
 		if player.hp > 0:
 			_unlock_next_difficulty()
 		if island_finished:
+			# The boss has handed its headwear over: it stands bare on the map,
+			# for the next visit only.
+			if map_screen != null:
+				map_screen.bare_stage = opponent
 			ending.play(Journey.ENVIRONMENTS[OpponentDB.zone(opponent)])
 			return
 		if player.hp > 0:

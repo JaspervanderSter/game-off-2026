@@ -1201,9 +1201,16 @@ func _test_island_endings() -> void:
 	game.new_duel()
 	check(not game.ending.active() and not game.hud.ending_active and game.position == Vector2.ZERO,
 		"leaving the duel clears the ending")
+	var map = game.map_screen
+	map._update_figure(9)
+	map._update_figure(4)
+	check(map.bare_stage == 9 and not map._figure_headwear[9].visible and map._figure_headwear[4].visible,
+		"back on the map, the king stands without the crown he handed over")
 	town.stop()
 	Sfx._last_played.erase("duel/victory")
 	game.choose_stage(9)
+	map._update_figure(9)
+	check(map.bare_stage == -1 and map._figure_headwear[9].visible, "the king is bare for that one visit only")
 	game.enemy.hp = 0.0
 	game.battle = Battle.new()
 	game.add_child(game.battle)

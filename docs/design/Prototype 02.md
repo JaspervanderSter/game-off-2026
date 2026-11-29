@@ -688,6 +688,9 @@ the engine with the game's assets, led to the title island:
   replays included; it follows the saved progress. A replayed island boss ends
   on the usual victory. Each ending ends on the island medallion, which leads
   back to the map.
+- The boss still wore the headwear it had just handed over when the player
+  came back to the map, which jarred. On that first return only, it stands
+  bare on the map; it wears its headwear again once the next duel starts.
 - Rejected: the stars and the metamorphosis; the same bow for the forest and
   the town; the crown stacked on the druid hat; headwear depending on the
   island being played; a chooser between won headwear.

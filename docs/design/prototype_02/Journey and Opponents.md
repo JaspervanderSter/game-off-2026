@@ -98,7 +98,8 @@ one (the blue hat at first), in every later duel. The handover is the island's
 ending, which grows from island to island: a short bow in the forest, a full
 bow with a build-up in the town, and a guard of honour of the fourteen beaten
 opponents with fireworks after the archmage. Each has its own music. Replays
-end on the usual victory. Details in [[Prototype 02]] (decision log, 29
+end on the usual victory. On the first return to the map after its ending, the boss
+stands there without its headwear; from the next duel on it wears it again. Details in [[Prototype 02]] (decision log, 29
 November 2026).
 
 ## Forest learning encounters — revised 20 November 2026

@@ -339,7 +339,9 @@ static func _archmage(t: float) -> void:
 
 
 ## Retained map portraits keep static sections in their original depth order.
-static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array[Node2D]:
+## Returns the animated sections; a boss's headwear section is also appended
+## to `headwear`, so the map can leave it off (WorldMap.bare_stage).
+static func build_retained(parent: Node2D, id: String, clock: Callable, headwear: Array[Node2D] = []) -> Array[Node2D]:
 	var animated: Array[Node2D] = []
 	_retained_section(parent, clock, func(_t: float): _ell(50, 112, 28, 5, Color(0, 0, 0, 0.2)))
 	match id:
@@ -356,7 +358,9 @@ static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array
 		"archdruid":
 			animated.append(_retained_section(parent, clock, _retained_archdruid_0))
 			_retained_section(parent, clock, _retained_archdruid_1)
-			animated.append(_retained_section(parent, clock, _retained_archdruid_2))
+			var druid_hat := _retained_section(parent, clock, _retained_archdruid_2)
+			animated.append(druid_hat)
+			headwear.append(druid_hat)
 		"merchant":
 			_retained_section(parent, clock, func(_t: float): _merchant())
 		"innkeeper":
@@ -369,7 +373,7 @@ static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array
 			_retained_section(parent, clock, _retained_court_mage_2)
 		"king":
 			_retained_section(parent, clock, func(_t: float): _king_body())
-			_retained_section(parent, clock, func(t: float): _headwear("king", t))
+			headwear.append(_retained_section(parent, clock, func(t: float): _headwear("king", t)))
 		"apprentice":
 			_retained_section(parent, clock, _retained_apprentice_0)
 			animated.append(_retained_section(parent, clock, _retained_apprentice_1))
@@ -390,7 +394,9 @@ static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array
 			_retained_section(parent, clock, _retained_archmage_0)
 			animated.append(_retained_section(parent, clock, _retained_archmage_1))
 			_retained_section(parent, clock, _retained_archmage_2)
-			animated.append(_retained_section(parent, clock, _retained_archmage_3))
+			var archmage_hat := _retained_section(parent, clock, _retained_archmage_3)
+			animated.append(archmage_hat)
+			headwear.append(archmage_hat)
 	return animated
 
 

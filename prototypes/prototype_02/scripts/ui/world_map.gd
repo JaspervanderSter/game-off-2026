@@ -142,6 +142,10 @@ var bridges: Array[Node2D] = []
 var buttons: Array[Button] = [] # one icon-only opponent per stage
 var _figure_roots: Array[Node2D] = []
 var _figure_effects: Array[Node2D] = []
+var _figure_headwear := {} # boss stage -> its headwear layer
+## The boss whose island ending just played: on the next visit to the map it
+## stands without the headwear it handed over; cleared when a duel starts.
+var bare_stage := -1
 var _road_key: Array = []
 var figures: Array[Control] = [] # each opponent's drawing, clipped at the ground while it rises
 var map_scale := 1.0
@@ -206,7 +210,10 @@ func _ready() -> void:
 		var portrait := Node2D.new()
 		figure.add_child(portrait)
 		_figure_roots.append(portrait)
-		_figure_effects.append_array(OpponentArt.build_retained(portrait, OpponentDB.get_opponent(index).id, func(): return age))
+		var headwear: Array[Node2D] = []
+		_figure_effects.append_array(OpponentArt.build_retained(portrait, OpponentDB.get_opponent(index).id, func(): return age, headwear))
+		if not headwear.is_empty():
+			_figure_headwear[index] = headwear[0]
 	home = HomeRoad.new()
 	home.map = self
 	home.z_index = 3
@@ -1042,6 +1049,8 @@ func _update_figure(index: int) -> void:
 	var rise := _rise(u)
 	var portrait := _figure_roots[index]
 	portrait.visible = rise > 0.0
+	if _figure_headwear.has(index):
+		_figure_headwear[index].visible = index != bare_stage
 	if rise <= 0.0:
 		return
 	var k := depth_scale(index)
