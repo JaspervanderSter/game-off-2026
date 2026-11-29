@@ -399,7 +399,7 @@ func _capture_map_reveal() -> void:
 		map._pending.clear()
 		map.discovered.assign(range(stage))
 		map._sync_discovery()
-		map.advance_discovery(map.TRACE_DURATION - map.reveal_elapsed)
+		map.advance_discovery(map.trace_duration(stage) - map.reveal_elapsed)
 		var elapsed := 0.0
 		for u in [0.04, 0.14, 0.22, 0.3, 0.38, 0.5, 0.62, 0.8, 1.1]:
 			map.age += u - elapsed

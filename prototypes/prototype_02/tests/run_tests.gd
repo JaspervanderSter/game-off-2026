@@ -2939,8 +2939,18 @@ func _test_journey_discovery() -> void:
 	map.path_point_appeared.connect(func(stage: int, point: int):
 		if stage == 1:
 			ticks.append(point))
+	var shortest := 1
+	var longest := 1
+	for stage in range(1, Journey.stage_count()):
+		if map._paths[stage].size() < map._paths[shortest].size():
+			shortest = stage
+		if map._paths[stage].size() > map._paths[longest].size():
+			longest = stage
+	check(map.trace_duration(shortest) <= 1.0 and map.trace_duration(longest) > 3.0
+		and map.trace_duration(longest) <= map.TRACE_DURATION,
+		"a short hop between neighbours traces quickly, a long crossing at the old pace")
 	Sfx._last_played.erase("ui/map_step")
-	map.advance_discovery(1.0)
+	map.advance_discovery(map.trace_duration(1) * 0.5)
 	var count: int = map.visible_path_points(1)
 	check(count > 0 and count < map._paths[1].size() and ticks.size() == count,
 		"the trace emits points progressively and in order")
@@ -2955,14 +2965,14 @@ func _test_journey_discovery() -> void:
 	check(map.reveal_elapsed == elapsed and map.revealing == 1,
 		"returning resumes the same reveal without replaying its beginning")
 	Sfx._last_played.erase("ui/map_opponent_appear")
-	map.advance_discovery(map.TRACE_DURATION - elapsed + 0.001)
+	map.advance_discovery(map.trace_duration(1) - elapsed + 0.001)
 	check(map.buttons[1].visible and map.buttons[1].disabled,
 		"the opponent appears only when the path reaches it")
 	check(map.appearing == 1 and map.figures[1].clip_contents and map._rise(map.appear_elapsed) == 0.0,
 		"the opponent starts below the ground at the end of its path")
 	map.advance_discovery(map.RISE_START + 0.05)
 	check(not Sfx.enabled or Sfx._last_played.has("ui/map_opponent_appear"), "the opponent pops out of the ground")
-	map.advance_discovery(map.REVEAL_DURATION - map.TRACE_DURATION)
+	map.advance_discovery(map.APPEAR_DURATION)
 	check(map.revealing == -1 and not map.buttons[1].disabled and not map.figures[1].clip_contents,
 		"the reveal finishes with a playable opponent standing on the ground")
 	check(map.appearing == 1, "its island bits still settle once it is playable")
@@ -2986,7 +2996,7 @@ func _test_journey_discovery() -> void:
 				and map.bridges[0].from_point == start and map.bridges[0].to_point == finish
 				and not map.buttons[5].visible,
 				"points advance while both bridges stay complete and the next opponent remains hidden")
-		map.advance_discovery(map.REVEAL_DURATION + 0.1)
+		map.advance_discovery(map.reveal_duration(index + 1) + 0.1)
 		check(map.buttons[index + 1].visible and not map.buttons[index + 1].disabled,
 			"the next stage becomes available after its animation")
 	check(map.bridges[0].visible and map.bridges[1].visible,

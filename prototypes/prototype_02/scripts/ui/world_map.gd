@@ -4,13 +4,19 @@ const SkyCycle := preload("res://scripts/ui/day_night_sky.gd")
 const Island := preload("res://scripts/ui/map_island.gd")
 const Bridge := preload("res://scripts/ui/map_bridge.gd")
 signal path_point_appeared(stage: int, point_index: int)
+## A road's trace lasts with its number of steps, from TRACE_MIN for a short
+## hop to TRACE_DURATION for the longest crossings (playtest, 29 November 2026:
+## every road took the long crossings' time, so neighbours waited for a few
+## steps).
 const TRACE_DURATION := 3.6
+const TRACE_MIN := 0.7
+const TRACE_BASE := 0.5
+const TRACE_PER_STEP := 0.08
 ## After the trace, the new opponent springs out of the ground: a gold ring
 ## opens at the end of the path, the opponent jumps out of it (hidden below the
 ## ground line while it rises) with a squash and stretch, and bits themed on its
 ## island fly out. It becomes playable once it stands.
 const APPEAR_DURATION := 0.8
-const REVEAL_DURATION := TRACE_DURATION + APPEAR_DURATION
 const RISE_START := 0.12 # the ground opens first
 const RISE_TIME := 0.42
 const BURST_DURATION := 1.4 # the island bits settle after the opponent is playable
@@ -289,13 +295,23 @@ func _begin_next_reveal() -> void:
 	reveal_elapsed = 0.0
 	_emitted_points = 0
 
+## How long the road to `stage` takes to trace, from its number of steps.
+func trace_duration(stage: int) -> float:
+	if not _paths.has(stage):
+		return TRACE_MIN
+	return clampf(TRACE_BASE + TRACE_PER_STEP * (_paths[stage].size() - 1), TRACE_MIN, TRACE_DURATION)
+
+## The whole reveal of `stage`: its trace, then its opponent springing up.
+func reveal_duration(stage: int) -> float:
+	return trace_duration(stage) + APPEAR_DURATION
+
 func visible_path_points(stage: int) -> int:
 	if not _paths.has(stage):
 		return 0
 	if stage == revealing:
 		if reveal_elapsed <= 0.0:
 			return 0
-		var progress := smoothstep(0.0, TRACE_DURATION, reveal_elapsed)
+		var progress := smoothstep(0.0, trace_duration(stage), reveal_elapsed)
 		return 1 + floori((_paths[stage].size() - 1) * progress)
 	return _paths[stage].size() if stage in discovered else 0
 
@@ -307,12 +323,13 @@ func advance_discovery(dt: float) -> void:
 	if revealing < 0:
 		return
 	var stage := revealing
+	var trace := trace_duration(stage)
 	reveal_elapsed += maxf(0.0, dt)
-	if reveal_elapsed >= TRACE_DURATION:
+	if reveal_elapsed >= trace:
 		if appearing != stage:
 			appearing = stage
 			_appear_sound_played = false
-		appear_elapsed = reveal_elapsed - TRACE_DURATION
+		appear_elapsed = reveal_elapsed - trace
 		if not _appear_sound_played and appear_elapsed >= RISE_START:
 			_appear_sound_played = true
 			Sfx.play("ui/map_opponent_appear")
@@ -323,9 +340,9 @@ func advance_discovery(dt: float) -> void:
 		_emitted_points = count
 		# Catch up visually after a slow frame, but never stack a burst of taps.
 		Sfx.play("ui/map_step")
-	if reveal_elapsed >= TRACE_DURATION and stage not in discovered:
+	if reveal_elapsed >= trace and stage not in discovered:
 		discovered.append(stage)
-	if reveal_elapsed >= REVEAL_DURATION:
+	if reveal_elapsed >= trace + APPEAR_DURATION:
 		revealing = -1
 		_begin_next_reveal()
 		_refresh_discovery()
@@ -651,7 +668,7 @@ func _process(dt: float) -> void:
 		_update_figure(index)
 	for layer in _figure_effects:
 		layer.queue_redraw()
-	var road_key: Array = [revealing, reveal_elapsed < TRACE_DURATION]
+	var road_key: Array = [revealing, reveal_elapsed < trace_duration(revealing)]
 	for stage in range(1, buttons.size()):
 		road_key.append(visible_path_points(stage))
 	if _road_key != road_key:
@@ -717,7 +734,7 @@ func show_islands(instant := false) -> void:
 func _camera_target() -> Vector2:
 	if _replay == "walk" and walk.size() > 0:
 		return walk[clampi(int(walk_pos), 0, walk.size() - 1)]
-	if revealing >= 0 and _paths.has(revealing) and reveal_elapsed < TRACE_DURATION:
+	if revealing >= 0 and _paths.has(revealing) and reveal_elapsed < trace_duration(revealing):
 		var points: PackedVector2Array = _paths[revealing]
 		return points[clampi(visible_path_points(revealing) - 1, 0, points.size() - 1)]
 	if revealing >= 0:
@@ -1201,10 +1218,5 @@ func _draw_roads() -> void:
 			continue
 		var points: PackedVector2Array = _paths[stage]
 		for index in count:
-			var tip := stage == revealing and index == count - 1 and reveal_elapsed < TRACE_DURATION
-			var color := GOLD if tip else Color("e4cb94")
-			if tip:
-				Shapes.circle(roads, points[index], 6.0, Color(GOLD, 0.16))
-			# A quiet dark rim keeps the dots legible on pale wood and paving.
-			Shapes.circle(roads, points[index], 3.5, Color(0.18, 0.13, 0.10, 0.55))
-			Shapes.circle(roads, points[index], 2.3, color)
+			var tip := stage == revealing and index == count - 1 and reveal_elapsed < trace_duration(stage)
+			HomeRoad.footprint(roads, points[index], HomeRoad.heading(points, index), index % 2 == 0, tip)

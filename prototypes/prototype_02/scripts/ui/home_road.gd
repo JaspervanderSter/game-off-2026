@@ -5,11 +5,10 @@ extends Node2D
 ## - the island medallion, standing on the title island's bridge near the
 ##   screen's right edge, gold chevrons gliding along the deck towards it;
 ## - the footsteps from the cottage door, over the bridge, to the hunter;
-## - during the journey's replay, the gold dots running along the beaten
+## - during the journey's replay, the footsteps running along the beaten
 ##   roads and the stars of each opponent popping up as they reach it.
 
 const GOLD := Color("ddba70")
-const DOT := Color("e4cb94")
 
 const Retained := preload("res://scripts/ui/retained_drawing.gd")
 var _dot_key: Array = []
@@ -48,19 +47,29 @@ func _paint_beacon_face(canvas: Node2D) -> void:
 	Shapes.ellipse(canvas, Vector2(-9, 9), 6, 2.5, Color(1, 1, 1, 0.6))
 	Shapes.ellipse(canvas, Vector2(8, -10), 4, 1.6, Color(1, 1, 1, 0.45))
 
-func _make_dot() -> Node2D:
+## Footsteps are small footprints pressed into the ground, alternating left and
+## right along the road (playtest, 29 November 2026: the round gold dots read as
+## coins, and were too large). The leading one is gold while the road is traced.
+const PRINT := Color(0.16, 0.11, 0.08, 0.5)
+const PRINT_SIDE := 2.2
+
+static func footprint(canvas: CanvasItem, at: Vector2, direction: Vector2, left: bool, tip: bool) -> void:
+	var forward := direction.normalized() if direction.length_squared() > 0.0001 else Vector2.RIGHT
+	var foot := at + forward.orthogonal() * (-PRINT_SIDE if left else PRINT_SIDE)
+	var color := GOLD if tip else PRINT
+	Shapes.ellipse(canvas, foot + forward * 1.2, 2.3, 1.35, color, forward.angle())
+	Shapes.ellipse(canvas, foot - forward * 2.1, 1.3, 1.05, color, forward.angle())
+
+## The direction of the road at point `index` of `points`.
+static func heading(points: PackedVector2Array, index: int) -> Vector2:
+	return points[mini(index + 1, points.size() - 1)] - points[maxi(index - 1, 0)]
+
+func _make_dot(direction: Vector2, left: bool) -> Node2D:
 	var dot := Node2D.new()
 	add_child(dot)
 	move_child(dot, 0)
-	Retained.make(dot, func(canvas: Node2D):
-		Shapes.circle(canvas, Vector2.ZERO, 6.0, Color(GOLD, 0.18))
-		Shapes.circle(canvas, Vector2.ZERO, 3.5, Color(0.18, 0.13, 0.10, 0.55))
-		Shapes.circle(canvas, Vector2.ZERO, 2.3, GOLD)
-	)
-	Retained.make(dot, func(canvas: Node2D):
-		Shapes.circle(canvas, Vector2.ZERO, 3.5, Color(0.18, 0.13, 0.10, 0.55))
-		Shapes.circle(canvas, Vector2.ZERO, 2.3, DOT)
-	)
+	Retained.make(dot, func(canvas: Node2D): footprint(canvas, Vector2.ZERO, direction, left, true))
+	Retained.make(dot, func(canvas: Node2D): footprint(canvas, Vector2.ZERO, direction, left, false))
 	return dot
 
 func _update_dots() -> void:
@@ -72,7 +81,7 @@ func _update_dots() -> void:
 			node.queue_free()
 		_dot_nodes.clear()
 		for i in dots.size():
-			_dot_nodes.append(_make_dot())
+			_dot_nodes.append(_make_dot(heading(dots, i), i % 2 == 0))
 	for i in _dot_nodes.size():
 		var dot := _dot_nodes[i]
 		dot.visible = i < shown
@@ -87,9 +96,12 @@ func _update_dots() -> void:
 			remove_child(node)
 			node.queue_free()
 		_walk_nodes.clear()
-		for point in map.walk:
-			var dot := _make_dot()
-			dot.position = point
+		# Each road's steps alternate from its own start, as the map draws them.
+		var step := 0
+		for i in map.walk.size():
+			step = 0 if i == 0 or map.walk_stage[i] != map.walk_stage[i - 1] else step + 1
+			var dot := _make_dot(heading(map.walk, i), step % 2 == 0)
+			dot.position = map.walk[i]
 			_walk_nodes.append(dot)
 	for i in _walk_nodes.size():
 		var dot := _walk_nodes[i]

@@ -11,7 +11,8 @@ The map uses a triangle layout and suspended bridges, fits one screen without
 scrolling, and has no textual interface or upper UI banner. These are selected
 design decisions, separate from the older resource-economy experiments below.
 The route is linear: each victory discovers the next opponent through a
-four-second animated trace with muffled taps. Unknown opponents and paths are
+animated trace of footprints with muffled taps, lasting with the route's
+length (under a second between neighbours, 3.6 s for the longest crossings). Unknown opponents and paths are
 fully hidden; the protagonist is not shown on the map. That section also records
 implementation status and the unresolved details.
 

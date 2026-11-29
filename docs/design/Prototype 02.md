@@ -153,11 +153,21 @@ On a fresh journey, show only the first opponent. **Unknown opponents have no
 representation at all**: no silhouette, mystery point, padlock, hover target or
 future path. Do not depict the protagonist on the world map. Remove decorative
 sorcerer figures that could expose future opponents as well. The landscape itself
-remains visible, including both complete bridges; only the route dots and
+remains visible, including both complete bridges; only the route footsteps and
 opponents are subject to discovery.
 
-After a victory, the next route is drawn **point by point over about four seconds**,
-following a curved path through the island and across the relevant bridge. Play a
+**Revised 29 November 2026:** route points are small footprints pressed into
+the ground, dark and translucent, alternating left and right along the road;
+the leading one is gold while a route is traced. The former round gold dots
+read as coins and were too large. This applies to every route, the footsteps
+from the cottage and the journey's replay.
+
+After a victory, the next route is drawn **point by point**, following a curved
+path through the island and across the relevant bridge. **Revised 29 November
+2026:** the trace lasts with the route's number of steps (0.5 s + 0.08 s per
+step, between 0.7 s and 3.6 s): a short hop between neighbours takes under a
+second, the long bridge crossings keep their earlier pace. Every route used
+to take 3.6 s, so neighbours made the player wait for a few steps. Play a
 small **muffled footstep or soft tap** as each new point appears. The next opponent
 appears at the end of the trace, then becomes selectable once its brief appearance
 animation finishes. Known paths remain drawn and are not replayed on every visit.
@@ -175,7 +185,7 @@ including non-magical characters, druids and witches; creatures remain their
 fielded army. Each duel uses only the rules introduced so far, for both sides.
 The player receives the wand with the Druid; opponents without magic never cast.
 This integration retains the confirmed triangle, island terrain, 3/6/10 hearts,
-static bridges, hidden discoveries and four-second path presentation.
+static bridges, hidden discoveries and progressive path presentation.
 
 ### Sky, sound and entry point
 
@@ -199,7 +209,7 @@ rises. Once it has landed, a rope bridge unrolls from its shore towards the
 forest and the island medallion, the only control, appears on the bridge near
 the screen's right edge: large, breathing, gold rings rippling out of it like a
 beacon, bold gold chevrons gliding towards it. It leads the camera
-right along the bridge (2.8 s) while gold footsteps leave the cottage door,
+right along the bridge (2.8 s) while footsteps leave the cottage door,
 cross the bridge and reach the hunter. Leaving the title after launch replays the journey:
 every opponent and road hides, the hunter springs out (the full rise on a new
 journey, a pop otherwise), then the footsteps run on along the beaten roads,
