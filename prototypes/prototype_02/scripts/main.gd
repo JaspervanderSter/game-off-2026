@@ -1226,7 +1226,7 @@ func _right_press(pos: Vector2) -> void:
 func _toggle_offer_lock(index: int) -> void:
 	if player.toggle_lock(index):
 		hud.animate_lock(index)
-		Sfx.play("ui/click")
+		Sfx.play("ui/lock" if player.locked[index] else "ui/unlock") # timed to the animation
 	else:
 		Sfx.play("ui/fail")
 

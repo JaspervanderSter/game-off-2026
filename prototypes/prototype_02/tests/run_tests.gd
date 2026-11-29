@@ -784,13 +784,14 @@ func _test_touch_inspection_and_locks() -> void:
 	var lock_pos := Hud.offer_lock_rect(1).get_center()
 	var gold: int = game.player.gold
 	var bench_count: int = game.player.benched().size()
-	Sfx._last_played.erase("ui/click")
+	Sfx._last_played.erase("ui/lock")
+	Sfx._last_played.erase("ui/unlock")
 	game._left_press(lock_pos)
 	game._left_release(lock_pos)
 	check(game.player.locked[1] and game.drag == null and game.shop_drag_index == -1
 		and game.player.gold == gold and game.player.benched().size() == bench_count,
 		"touch lock toggles without buying or starting a drag")
-	check(game.hud.lock_animations.has(1) and Sfx._last_played.has("ui/click"),
+	check(game.hud.lock_animations.has(1) and Sfx._last_played.has("ui/lock"),
 		"touch lock gives animation and sound feedback")
 	var shop_key: Variant = game.hud._layer_key("shop")
 	var sprite: Sprite2D = game.hud._lock_sprites[1]
@@ -801,7 +802,7 @@ func _test_touch_inspection_and_locks() -> void:
 	check(sprite.visible and sprite.region_rect != first_frame and game.hud._layer_key("shop") == shop_key,
 		"the lock animation steps its baked sprite without redrawing the shop")
 	game._left_press(lock_pos)
-	check(not game.player.locked[1], "touch lock also unlocks")
+	check(not game.player.locked[1] and Sfx._last_played.has("ui/unlock"), "touch lock also unlocks, with its own sound")
 	game._left_press(Hud.INSPECT_POS)
 	var target_count: int = game.hud.inspection_targets().size()
 	check(target_count > 3, "inspection highlights offers, creatures and available upgrades")
@@ -3252,9 +3253,10 @@ func _test_journey_rules() -> void:
 	check(lumberjack.phase == lumberjack.Phase.PREP and lumberjack.player.offers[0] != ""
 		and not lumberjack.ruleset.has(Ruleset.TRADE), "the lumberjack's stall is open without trading")
 	Sfx._last_played.erase("ui/fail")
+	Sfx._last_played.erase("ui/lock")
 	Sfx._last_played.erase("ui/click")
 	lumberjack._right_press(Hud.offer_rect(0).get_center())
-	check(not lumberjack.player.locked[0] and not Sfx._last_played.has("ui/fail") and not Sfx._last_played.has("ui/click"),
+	check(not lumberjack.player.locked[0] and not Sfx._last_played.has("ui/fail") and not Sfx._last_played.has("ui/click") and not Sfx._last_played.has("ui/lock"),
 		"before trading, right-clicking an offer neither locks it nor plays a sound")
 	lumberjack.free()
 	DirAccess.remove_absolute(lock_progress)
