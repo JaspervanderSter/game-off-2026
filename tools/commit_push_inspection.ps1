@@ -21,6 +21,23 @@ if ((Invoke-RepoGit -GitArgs @('remote', 'get-url', '--push', 'origin')) -ne 'ht
     throw 'Unexpected origin push URL; nothing was staged or pushed.'
 }
 $gitDir = Invoke-RepoGit -GitArgs @('rev-parse', '--absolute-git-dir')
+# Resume this script's interrupted merge after the source conflict was repaired.
+if (Test-Path -LiteralPath (Join-Path $gitDir 'MERGE_HEAD')) {
+    $mergeHead = (Get-Content -LiteralPath (Join-Path $gitDir 'MERGE_HEAD') -Raw).Trim()
+    $remoteHead = Invoke-RepoGit -GitArgs @('rev-parse', 'refs/remotes/origin/main')
+    if ($mergeHead -ne $remoteHead) { throw 'Unexpected merge destination; stopped without committing.' }
+    $unmerged = @(Invoke-RepoGit -GitArgs @('diff', '--name-only', '--diff-filter=U'))
+    if (@($unmerged | Where-Object { $_ -ne 'prototypes/prototype_02/scripts/main.gd' }).Count -gt 0) {
+        throw 'Additional unresolved files remain; stopped without committing.'
+    }
+    $mainPath = Join-Path $repo 'prototypes/prototype_02/scripts/main.gd'
+    if (Select-String -LiteralPath $mainPath -Pattern '^(<<<<<<<|=======|>>>>>>>)' -Quiet) {
+        throw 'Conflict markers remain in main.gd; stopped without committing.'
+    }
+    Invoke-RepoGit -GitArgs @('add', '--', 'prototypes/prototype_02/scripts/main.gd', 'tools/commit_push_inspection.ps1')
+    Invoke-RepoGit -GitArgs @('diff', '--cached', '--check')
+    Invoke-RepoGit -GitArgs @('commit', '--no-edit')
+}
 foreach ($operation in @('MERGE_HEAD', 'CHERRY_PICK_HEAD', 'rebase-merge', 'rebase-apply')) {
     if (Test-Path -LiteralPath (Join-Path $gitDir $operation)) {
         throw 'Finish the existing Git operation before running this script.'

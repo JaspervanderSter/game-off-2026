@@ -151,7 +151,9 @@ while covered (0.1 s), then the curtains part over 0.65 s. The clouds keep the
 game's flat look: the map's own cloud silhouette in solid tones (a darker
 underside, the body, a light crest), tinted with the map's cloud colour of the
 moment. A soft whoosh (`ui/clouds`) plays each way, and input waits until the
-transition is done. The map enters a duel through `main.enter_stage` and leaves
+transition is done. The window keeps one aspect mode throughout, so the clouds
+cover the same width on both sides of the swap (see "Every screen fills the
+window" below). The map enters a duel through `main.enter_stage` and leaves
 it through `main.leave_duel`; `choose_stage` and `new_duel` stay immediate for
 tests and tools. The 144 clouds share one mesh triangulated at creation. Each
 retains its underside, body and crest draw commands; the six curtain halves and
@@ -160,6 +162,15 @@ a different sky tint re-records colours once without rebuilding the shared mesh.
 No cloud silhouette is generated during animation. Fixed-time captures of the
 previous and retained versions matched pixel for pixel in 28 images (landscape
 and portrait, day and night, cover/hold/reveal).
+
+Every screen fills the window, whatever its shape. The window stays in
+Godot's `expand` aspect mode: the map spreads over the whole window, and the
+duel, laid out for 1280 x 720, is centred by the viewport's canvas transform
+(`main.frame_duel`), its wooden table and full-screen veils (`Hud.TABLE_RECT`)
+reaching the window's edges. Duel clicks are read on that centred canvas
+(`make_input_local`). The duel used `keep` letterboxing before (phone playtest,
+29 November 2026): it left black bars beside the duel, and the clouds changed
+width when the swap switched the aspect mode.
 
 `tests/cloud_cache.tscn` captures these views and asserts that the mesh and cloud
 draw-command counts stay unchanged during movement. Run with

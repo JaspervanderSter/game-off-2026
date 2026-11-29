@@ -524,7 +524,10 @@ The user played the journey and listed 22 changes, handled one at a time.
   wizards centred before the shop, fight button right of the bench in every
   duel); the wizard panels became medallions with hearts on fixed-spacing
   arcs; the fight button is spotlit until the very first click on it. See
-  [[Journey and Opponents]].
+  [[Journey and Opponents]]. On windows wider or taller than 16:9 (phones),
+  the duel is centred and its wooden table fills the rest of the screen, with
+  no black bars, so the map, the clouds and the duel all span the full width
+  (29 November 2026).
 - **Map ambience:** nature sounds follow the sky cycle on the map (wind and
   birds by day, chimes in the golden mist, crickets and an owl at night).
 - **Map icon:** every way back to the journey map (menu button, end of a duel,
