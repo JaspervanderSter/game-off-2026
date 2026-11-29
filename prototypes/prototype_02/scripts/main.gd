@@ -222,8 +222,9 @@ func choose_stage(index: int) -> void:
 	_start_duel()
 
 
-## `show` false leaves the map hidden, ready for show_map (see leave_duel).
-func new_duel(show := true) -> void:
+## `show` false leaves the map hidden, ready for show_map (see leave_duel);
+## `to_map` false leaves the duel screen up for a retry (see retry_duel).
+func new_duel(show := true, to_map := true) -> void:
 	if battle != null:
 		battle.queue_free()
 		battle = null
@@ -251,7 +252,7 @@ func new_duel(show := true) -> void:
 	# Discovery is presented by the map, without the obsolete hidden hat reveal.
 	hud.begin_difficulty_unlock(-1)
 	newly_unlocked_difficulty = -1
-	if map_screen != null:
+	if map_screen != null and to_map:
 		if show:
 			show_map()
 		else:
@@ -324,6 +325,17 @@ func leave_duel() -> void:
 		var button: Control = map_screen.buttons[stage]
 		at = button.get_global_transform_with_canvas() * (button.size * 0.5)
 	transition.play(Rules.BOARD_POS + Rules.BOARD_SIZE * 0.5, at, new_duel.bind(false), map_screen.sky.colors().cloud, show_map)
+
+
+## After a defeat: the same opponent again, from the start of the duel (the
+## team choice included); the journey is unchanged. The clouds cover from the
+## retry button and part on the board, without showing the map in between.
+func retry_duel() -> void:
+	if transition.active() or not hud.retry_ready():
+		return
+	var stage := journey.selected
+	transition.play(hud.retry_pos(), Rules.BOARD_POS + Rules.BOARD_SIZE * 0.5, new_duel.bind(false, false),
+		map_screen.sky.colors().cloud, choose_stage.bind(stage))
 
 
 ## Direct difficulty entry retained for rule tests and developer tooling.
@@ -910,7 +922,9 @@ func _press_target(pos: Vector2) -> Array:
 			if _owned_at(pos) != null:
 				return ["creature", -1]
 		Phase.OVER:
-			if pos.distance_to(Hud.RESTART_POS) < 46:
+			if hud.retry_ready() and pos.distance_to(hud.retry_pos()) < Hud.END_BUTTON_RADIUS:
+				return ["retry", -1]
+			if pos.distance_to(hud.map_button_pos()) < Hud.END_BUTTON_RADIUS:
 				return ["restart", -1]
 	return ["", -1]
 
@@ -961,6 +975,9 @@ func _left_press(pos: Vector2) -> void:
 		"restart":
 			Sfx.play("ui/click")
 			leave_duel()
+		"retry":
+			Sfx.play("ui/click")
+			retry_duel()
 		_:
 			if phase == Phase.COMBAT:
 				_cast_at(pos)

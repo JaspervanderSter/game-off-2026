@@ -620,6 +620,22 @@ the engine with the game's assets, led to the title island:
   time, pan, pinch and wheel zoom, max zoom, idle return, title fill. The chosen values become the defaults
   in `MapCameraTuning`.
 
+### 29 November 2026 — retry after a defeat
+
+- A lost duel only led back to the map. The defeat screen now also offers a
+  retry: the same opponent again, from the team choice, with the journey
+  unchanged. The clouds cover the screen from the retry button and part on the
+  board, without passing through the map. A victory still shows the island
+  medallion alone.
+- Four proposals ran in the real game: the fight medallion in a turning arrow,
+  the opponent's portrait with an arrow badge, a heart refilling as an arrow
+  winds back, a larger wand drawing a magic trail (the map button smaller).
+  **The opponent's portrait was chosen:** the opponent who won idles in a
+  medallion like the HUD's (red ring, gold outer ring), with a small gold badge
+  whose circular arrow turns. It sits right of the island medallion, both the
+  same size under the skull, and lands 0.35 s after the defeat with a small
+  overshoot.
+
 ## Playtest plan and completion criteria
 
 The expected audience includes jam players trying other participants' games, as
