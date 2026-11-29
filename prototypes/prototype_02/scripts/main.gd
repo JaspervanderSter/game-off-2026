@@ -1026,7 +1026,7 @@ func _press_target(pos: Vector2) -> Array:
 		Phase.OVER:
 			if hud.retry_ready() and pos.distance_to(hud.retry_pos()) < Hud.END_BUTTON_RADIUS:
 				return ["retry", -1]
-			if pos.distance_to(hud.map_button_pos()) < Hud.END_BUTTON_RADIUS:
+			if hud.map_button_ready() and pos.distance_to(hud.map_button_pos()) < hud.map_button_radius():
 				return ["restart", -1]
 	return ["", -1]
 

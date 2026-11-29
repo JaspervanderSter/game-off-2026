@@ -167,7 +167,7 @@ var map_button_at := Vector2(-1000, -1000)
 ## Seconds since the duel ended (0 outside the game-over screen).
 var over_t := 0.0
 const RETRY_POP_AT := 0.35 # the retry button lands this long after the defeat
-const RETRY_OFFSET := Vector2(74, 0) # retry right of RESTART_POS, the map button left
+const MAP_POP_AT := 0.8 # after a defeat, the corner map medallion grows in once the retry has landed
 var unlock_level := -1
 var unlock_time := 0.0
 var difficulty_halo: Texture2D
@@ -2028,12 +2028,17 @@ func _draw_game_over() -> void:
 		Icons.crown(_ci, VICTORY_POS, 90 * pop)
 	else:
 		Icons.skull(_ci, Vector2(640, 280), 95)
-	# Back to the journey map: the same island medallion as when leaving a replay.
-	var at := map_button_pos()
-	var hovered := at.distance_to(get_global_mouse_position()) < END_BUTTON_RADIUS
-	Icons.island_medallion(_ci, at, END_BUTTON_RADIUS * (ABANDON_HOVER_SCALE if hovered else 1.0), Time.get_ticks_msec() / 1000.0, hovered)
 	if retry_offered():
 		_draw_retry()
+	# Back to the journey map: the same island medallion as when leaving a replay.
+	# After a defeat it grows in last, in the corner where the duel kept it.
+	if not map_button_ready():
+		return
+	var at := map_button_pos()
+	var radius := map_button_radius()
+	var hovered := at.distance_to(get_global_mouse_position()) < radius
+	var grow := 1.0 - exp(-12.0 * (over_t - MAP_POP_AT)) if retry_offered() else 1.0
+	Icons.island_medallion(_ci, at, radius * grow * (ABANDON_HOVER_SCALE if hovered else 1.0), Time.get_ticks_msec() / 1000.0, hovered)
 
 
 ## True on the defeat screen of a journey duel, where the same opponent can be
@@ -2047,15 +2052,27 @@ func retry_ready() -> bool:
 	return retry_offered() and over_t >= RETRY_POP_AT
 
 
-## The island medallion: centred under the crown, left of the retry after a defeat.
+## The island medallion: centred under the crown after a victory; after a
+## defeat, small in the top-left corner (where a replayed duel keeps it), so the
+## centre offers only the retry.
 func map_button_pos() -> Vector2:
 	if ending_active:
 		return map_button_at
-	return RESTART_POS - RETRY_OFFSET if retry_offered() else RESTART_POS
+	return ABANDON_POS if retry_offered() else RESTART_POS
+
+
+func map_button_radius() -> float:
+	return ABANDON_RADIUS if retry_offered() and not ending_active else END_BUTTON_RADIUS
+
+
+## True once the island medallion shows and answers clicks: at once after a
+## victory, after the retry after a defeat.
+func map_button_ready() -> bool:
+	return not retry_offered() or over_t >= MAP_POP_AT
 
 
 func retry_pos() -> Vector2:
-	return RESTART_POS + RETRY_OFFSET
+	return RESTART_POS
 
 
 ## Retry (playtest decision, 29 November 2026, chosen among four proposals): the

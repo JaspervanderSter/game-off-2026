@@ -653,6 +653,12 @@ the engine with the game's assets, led to the title island:
   whose circular arrow turns. It sits right of the island medallion, both the
   same size under the skull, and lands 0.35 s after the defeat with a small
   overshoot.
+- Playtest the same day: the order felt backwards, the way out showing before
+  the retry. **The retry now takes the centre under the skull, alone, and lands
+  first (0.35 s).** The island medallion comes second (0.8 s), growing in at
+  the small size of the duel's top-left corner, where a replayed duel keeps the
+  way back to the map. A victory keeps the island medallion centred under the
+  crown.
 
 ### 29 November 2026 — island endings and the player's headwear
 

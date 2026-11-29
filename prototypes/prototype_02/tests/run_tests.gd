@@ -2459,6 +2459,13 @@ func _test_difficulty() -> void:
 	game.battle = Battle.new()
 	game.add_child(game.battle)
 	game._finish_round()
+	check(game.hud.retry_pos() == Hud.RESTART_POS and game.hud.map_button_pos() == Hud.ABANDON_POS,
+		"after a defeat the retry takes the centre and the map medallion the corner")
+	game.hud.over_t = Hud.RETRY_POP_AT
+	game._left_press(game.hud.map_button_pos())
+	check(not game.map_screen.visible and not game.hud.map_button_ready(),
+		"after a defeat the map medallion comes after the retry")
+	game.hud.over_t = Hud.MAP_POP_AT
 	game._left_press(game.hud.map_button_pos())
 	_finish_transition(game)
 	check(game.map_screen.visible, "the end-of-duel button returns to the map")
