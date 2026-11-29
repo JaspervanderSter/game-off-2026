@@ -676,8 +676,8 @@ the engine with the game's assets, led to the title island:
   tip, a moss band, leaves and a glowing gem, his antlers through it.**
 - The player always wears the latest headwear won, in every later duel,
   replays included; it follows the saved progress. A replayed island boss ends
-  on the usual victory. Each ending ends on the island medallion under the
-  board, which leads back to the map.
+  on the usual victory. Each ending ends on the island medallion, which leads
+  back to the map.
 - Rejected: the stars and the metamorphosis; the same bow for the forest and
   the town; the crown stacked on the druid hat; headwear depending on the
   island being played; a chooser between won headwear.

@@ -35,7 +35,7 @@ shell with its sources. Ordinary Web exports need no additional step. See
 | Action | Control |
 | --- | --- |
 | Open the journey | Click the island medallion under the title (or Enter): the camera pans down to the islands. A click or key during the title's animation finishes it |
-| Return to the map after a duel | Click the island medallion under the crown or skull (after an island's ending, under the board) |
+| Return to the map after a duel | Click the island medallion under the crown or skull (it also ends each island's ending) |
 | Retry a lost duel | Click the opponent's medallion with the gold circular-arrow badge, right of the island medallion under the skull: the same opponent again, from the team choice. Victories show no retry |
 | Pick a stage | Click an unlocked opponent on an island; Tab / arrow keys and Enter also work |
 | Return to the title | Esc on the map: the camera pans back up to the title |
@@ -191,8 +191,9 @@ replaces the usual victory screen and grows from island to island:
 | Town | Full bow: the king does the same with a build-up (sparks gathering, the medallion's beating call), a held breath, then confetti | 6.8 s |
 | School | Guard of honour: the medallion rises to the centre, the fourteen beaten opponents rise from the ground around it, a march with spotlights and a pillar of light; the archmage throws his hat high, it falls into the light; fireworks and cheering | 7.0 s |
 
-Each ending plays its own music, then shows the island medallion under the
-board, which leads back to the map. A replayed island boss ends on the usual
+Each ending plays its own music, then shows the island medallion where the
+usual victory shows it (under the medallion, for the guard of honour), which
+leads back to the map. A replayed island boss ends on the usual
 victory. The bosses draw without their headwear through
 `OpponentArt.draw_bare`. `tools/journey_endings.tscn` plays the three endings
 from their last fight (keys 1 to 3, Space replays), with its own progress file.

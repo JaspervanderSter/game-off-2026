@@ -24,7 +24,7 @@ const OLD := {"forest": "wizard", "town": "druid", "school": "crown"}
 const NEW := {"forest": "druid", "town": "crown", "school": "archmage"}
 const IMPACT := {"forest": 3.1, "town": 6.8, "school": 7.0}
 const MAP_AT := {"forest": 4.6, "town": 9.0, "school": 9.5}
-const MAP_POS := {"forest": Vector2(640, 605), "town": Vector2(640, 605), "school": Vector2(640, 630)}
+const MAP_POS := {"forest": Hud.RESTART_POS, "town": Hud.RESTART_POS, "school": Vector2(640, 630)}
 ## The bow's beats, in seconds: stepping out, bowing, lifting the headwear,
 ## raising it, the build-up (sparks, the medallion's call), the flight.
 const BOW := {
@@ -34,9 +34,9 @@ const BOW := {
 		"fly0": 6.2, "nod0": 7.8, "nod1": 8.8, "shake": 3.0, "grow": 1.45},
 }
 const SPARKS := {"forest": Color("c6ff8a"), "town": Color(1.0, 0.88, 0.5), "school": GOLD}
-const BOW_STAGE := Vector2(640, 292)
+const BOW_STAGE := Vector2(640, 250)
 const BOW_SIZE := 88.0
-const BOW_SKY := Vector2(640, 150)
+const BOW_SKY := Vector2(640, 130)
 
 var game: Node2D
 var island := ""
