@@ -8,10 +8,12 @@ signal path_point_appeared(stage: int, point_index: int)
 ## hop to TRACE_DURATION for the longest crossings (playtest, 29 November 2026:
 ## every road took the long crossings' time, so neighbours waited for a few
 ## steps).
-const TRACE_DURATION := 3.6
-const TRACE_MIN := 0.7
-const TRACE_BASE := 0.5
-const TRACE_PER_STEP := 0.08
+## Every map travel (traces, the replay's run, the camera's travels) was then
+## slowed by half (playtest, 29 November 2026: a little too fast).
+const TRACE_DURATION := 5.4
+const TRACE_MIN := 1.05
+const TRACE_BASE := 0.75
+const TRACE_PER_STEP := 0.12
 ## After the trace, the new opponent springs out of the ground: a gold ring
 ## opens at the end of the path, the opponent jumps out of it (hidden below the
 ## ground line while it rises) with a squash and stretch, and bits themed on its
@@ -84,8 +86,8 @@ var home_bridge: Node2D
 var home: HomeRoad
 var menu_blend := 0.0
 var menu_target := 0.0
-const PAN_TIME := 2.8 # from the title to the islands, footsteps and all
-const RETURN_TIME := 1.4 # back to the title
+const PAN_TIME := 4.2 # from the title to the islands, footsteps and all
+const RETURN_TIME := 2.1 # back to the title
 const SKY_PARALLAX := 4.0 # stars and clouds drift less than the islands
 ## The title island's grass top, from the forest's shore where its bridge lands
 ## (map coordinates); the title's 1280 x 720 frame fills the screen.
@@ -133,9 +135,11 @@ var walk_stage := PackedInt32Array() # the stage each of those dots leads to
 var walk_pos := 0.0
 var _walk_speed := 0.0
 var _popped := {} # stage -> age of its pop
-const WALK_START_SPEED := 22.0 # dots per second, then faster
-const WALK_ACCELERATION := 90.0
-const WALK_TOP_SPEED := 150.0
+## Slowed by half on 29 November 2026: speeds / 1.5, acceleration / 1.5².
+const WALK_START_SPEED := 14.7 # dots per second, then faster
+const WALK_ACCELERATION := 40.0
+const WALK_TOP_SPEED := 100.0
+const WALK_DELAY := 0.375 # after the hunter pops up
 var _world_origin := Vector2.ZERO
 var islands: Array[Node2D] = []
 var bridges: Array[Node2D] = []
@@ -949,7 +953,7 @@ func _rise_current(stage: int) -> void:
 
 func _advance_replay(dt: float) -> void:
 	_replay_clock += dt
-	if _replay == "walk" and _replay_clock > 0.25:
+	if _replay == "walk" and _replay_clock > WALK_DELAY:
 		_walk_speed = minf(_walk_speed + WALK_ACCELERATION * dt, WALK_TOP_SPEED)
 		var before := int(walk_pos)
 		walk_pos = minf(walk_pos + _walk_speed * dt, float(walk.size()))

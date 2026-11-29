@@ -156,18 +156,23 @@ sorcerer figures that could expose future opponents as well. The landscape itsel
 remains visible, including both complete bridges; only the route footsteps and
 opponents are subject to discovery.
 
-**Revised 29 November 2026:** route points are small footprints pressed into
-the ground, dark and translucent, alternating left and right along the road;
-the leading one is gold while a route is traced. The former round gold dots
-read as coins and were too large. This applies to every route, the footsteps
+**Revised 29 November 2026:** route points are flat stepping stones set in the
+ground, pale beige with a soft shadow and a light glint, a larger and a smaller
+one in turn; the leading one is gold while a route is traced. The former round
+gold dots read as coins and were too large; small dark footprints came next,
+then the stones were chosen among four looks (boot prints, ink dashes, stones,
+diamonds). This applies to every route, the footsteps
 from the cottage and the journey's replay.
 
 After a victory, the next route is drawn **point by point**, following a curved
 path through the island and across the relevant bridge. **Revised 29 November
-2026:** the trace lasts with the route's number of steps (0.5 s + 0.08 s per
-step, between 0.7 s and 3.6 s): a short hop between neighbours takes under a
-second, the long bridge crossings keep their earlier pace. Every route used
-to take 3.6 s, so neighbours made the player wait for a few steps. Play a
+2026:** the trace lasts with the route's number of steps (0.75 s + 0.12 s per
+step, between 1.05 s and 5.4 s): a short hop between neighbours takes about a
+second and a half, the long bridge crossings the longest. Every route used
+to take 3.6 s, so neighbours made the player wait for a few steps. The same
+day every map travel was slowed by half (playtest: a little too fast): route
+traces, the replay's run, the title's camera travels (4.2 s there, 2.1 s back)
+and the zoomed camera's follow (1.35 s). Play a
 small **muffled footstep or soft tap** as each new point appears. The next opponent
 appears at the end of the trace, then becomes selectable once its brief appearance
 animation finishes. Known paths remain drawn and are not replayed on every visit.
@@ -209,7 +214,7 @@ rises. Once it has landed, a rope bridge unrolls from its shore towards the
 forest and the island medallion, the only control, appears on the bridge near
 the screen's right edge: large, breathing, gold rings rippling out of it like a
 beacon, bold gold chevrons gliding towards it. It leads the camera
-right along the bridge (2.8 s) while footsteps leave the cottage door,
+right along the bridge (4.2 s) while footsteps leave the cottage door,
 cross the bridge and reach the hunter. Leaving the title after launch replays the journey:
 every opponent and road hides, the hunter springs out (the full rise on a new
 journey, a pop otherwise), then the footsteps run on along the beaten roads,

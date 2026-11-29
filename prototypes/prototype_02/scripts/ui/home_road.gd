@@ -47,18 +47,20 @@ func _paint_beacon_face(canvas: Node2D) -> void:
 	Shapes.ellipse(canvas, Vector2(-9, 9), 6, 2.5, Color(1, 1, 1, 0.6))
 	Shapes.ellipse(canvas, Vector2(8, -10), 4, 1.6, Color(1, 1, 1, 0.45))
 
-## Footsteps are small footprints pressed into the ground, alternating left and
-## right along the road (playtest, 29 November 2026: the round gold dots read as
-## coins, and were too large). The leading one is gold while the road is traced.
-const PRINT := Color(0.16, 0.11, 0.08, 0.5)
-const PRINT_SIDE := 2.2
+## Footsteps are flat stepping stones set in the ground, pale beige and lit on
+## top, a larger and a smaller one in turn (playtest, 29 November 2026: the
+## round gold dots read as coins, then the dark paired footprints did not
+## convince; chosen among four looks). The leading one is gold while the road
+## is traced. `direction` is unused: stones do not turn with the road.
+const STONE := Color("d9cdb4")
+const STONE_SHADOW := Color(0.12, 0.08, 0.06, 0.35)
+const STONE_SHINE := Color(1, 1, 1, 0.45)
 
-static func footprint(canvas: CanvasItem, at: Vector2, direction: Vector2, left: bool, tip: bool) -> void:
-	var forward := direction.normalized() if direction.length_squared() > 0.0001 else Vector2.RIGHT
-	var foot := at + forward.orthogonal() * (-PRINT_SIDE if left else PRINT_SIDE)
-	var color := GOLD if tip else PRINT
-	Shapes.ellipse(canvas, foot + forward * 1.2, 2.3, 1.35, color, forward.angle())
-	Shapes.ellipse(canvas, foot - forward * 2.1, 1.3, 1.05, color, forward.angle())
+static func footprint(canvas: CanvasItem, at: Vector2, _direction: Vector2, large: bool, tip: bool) -> void:
+	var r := 2.6 if large else 2.2
+	Shapes.ellipse(canvas, at + Vector2(0, 0.9), r + 0.4, r * 0.62 + 0.3, STONE_SHADOW)
+	Shapes.ellipse(canvas, at, r, r * 0.62, GOLD if tip else STONE)
+	Shapes.ellipse(canvas, at + Vector2(-r * 0.25, -r * 0.18), r * 0.45, r * 0.22, STONE_SHINE)
 
 ## The direction of the road at point `index` of `points`.
 static func heading(points: PackedVector2Array, index: int) -> Vector2:

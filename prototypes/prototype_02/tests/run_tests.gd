@@ -2959,7 +2959,7 @@ func _test_journey_discovery() -> void:
 			shortest = stage
 		if map._paths[stage].size() > map._paths[longest].size():
 			longest = stage
-	check(map.trace_duration(shortest) <= 1.0 and map.trace_duration(longest) > 3.0
+	check(map.trace_duration(shortest) <= 1.5 and map.trace_duration(longest) > 4.5
 		and map.trace_duration(longest) <= map.TRACE_DURATION,
 		"a short hop between neighbours traces quickly, a long crossing at the old pace")
 	Sfx._last_played.erase("ui/map_step")
@@ -3104,7 +3104,7 @@ func _test_map_camera() -> void:
 	var panned: Vector2 = map.cam_center
 	map._process(2.0)
 	check(map.cam_center == panned, "the camera stays where the player left it while idle time runs")
-	for i in 80:
+	for i in 100:
 		map._process(0.05)
 	check(not map._panned and map.cam_center.distance_to(before) < 2.0,
 		"after the idle seconds the camera returns to the next opponent")

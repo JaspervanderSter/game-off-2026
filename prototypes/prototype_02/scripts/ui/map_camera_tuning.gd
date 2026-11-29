@@ -16,7 +16,7 @@ const DEFAULTS := {
 	"scope": Scope.MOBILE,
 	"map_zoom": 2.0, # times the whole-map framing
 	"follow": Follow.SMOOTH_DAMP,
-	"follow_time": 0.9, # seconds to (nearly) reach the target
+	"follow_time": 1.35, # seconds to (nearly) reach the target (0.9 until 29 Nov 2026)
 	"pan": true,
 	"gestures": true, # pinch, wheel and touchpad zoom, on every device
 	"max_zoom": 4.0, # the closest the player may zoom, times the whole map
