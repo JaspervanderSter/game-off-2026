@@ -1,5 +1,5 @@
-# Builds Shapeshifters Duel for Windows and the Web from the latest main and
-# uploads both to itch.io with butler. Run it from a normal PowerShell terminal.
+# Builds Shapeshifters Duel for Windows, the Web and Android from the latest main and
+# uploads them to itch.io with butler. Run it from a normal PowerShell terminal.
 #
 #   .\tools\release_itch.ps1                 pull main, test, build, upload
 #   .\tools\release_itch.ps1 -DryRun         everything except the upload
@@ -18,6 +18,7 @@ param(
 	[string]$Target = "spacemonkeyc/shapeshifter-duel",
 	[string]$WindowsChannel = "windows",
 	[string]$WebChannel = "html5",
+	[string]$AndroidChannel = "android",
 	[switch]$SkipTests,
 	[switch]$DryRun,
 	[switch]$Force,
@@ -33,6 +34,7 @@ $game = Join-Path $repo "prototypes\prototype_02"
 $exportRoot = Join-Path $repo "export"
 $windowsOut = Join-Path $exportRoot "ShapeshiftersDuel"
 $webOut = Join-Path $exportRoot "ShapeshiftersDuel-Web"
+$androidOut = Join-Path $exportRoot "ShapeshiftersDuel-Android"
 $stateDir = Join-Path $env:LOCALAPPDATA "ShapeshiftersDuelRelease"
 $stateFile = Join-Path $stateDir "last_released_commit.txt"
 $taskName = "Shapeshifters Duel itch release"
@@ -166,13 +168,17 @@ try {
 	if (Test-Path -LiteralPath $webZip) { Remove-Item -Force -LiteralPath $webZip }
 	Compress-Archive -Path (Join-Path $webOut "*") -DestinationPath $webZip
 
+	# 5. Android build (signed APK; see export_android.ps1 for the keystore).
+	& (Join-Path $game "export_android.ps1") -Godot $godotExe
+	if (-not (Test-Path -LiteralPath (Join-Path $androidOut "ShapeshiftersDuel.apk"))) { throw "Android export failed." }
+
 	if ($DryRun) {
-		Write-Host "Dry run: built $windowsOut and $webOut; nothing uploaded."
+		Write-Host "Dry run: built $windowsOut, $webOut and $androidOut; nothing uploaded."
 		return
 	}
 
-	# 5. Upload. butler only sends what changed since the previous push.
-	foreach ($push in @(@($windowsOut, $WindowsChannel), @($webOut, $WebChannel))) {
+	# 6. Upload. butler only sends what changed since the previous push.
+	foreach ($push in @(@($windowsOut, $WindowsChannel), @($webOut, $WebChannel), @((Join-Path $androidOut "ShapeshiftersDuel.apk"), $AndroidChannel))) {
 		$pushLog = Join-Path $logDir "butler-$($push[1]).log"
 		$code = Invoke-Logged $butlerExe @("push", $push[0], "$($Target):$($push[1])", "--userversion", $userVersion) $pushLog
 		# butler redraws a progress bar in place; show only its plain lines.

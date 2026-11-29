@@ -16,14 +16,16 @@ Use the scripts' default output paths so each run refreshes its build in place.
 Pass `-Godot` if needed to locate the editor. Leave `-Out` unset unless the user
 explicitly requests a different destination.
 
-`tools/release_itch.ps1` builds both Shapeshifters Duel exports (Windows and
-Web, into `export/ShapeshiftersDuel-Web/`) and uploads them to itch.io with
+`tools/release_itch.ps1` builds the Shapeshifters Duel exports (Windows, Web
+into `export/ShapeshiftersDuel-Web/`, and Android into
+`export/ShapeshiftersDuel-Android/` with `prototypes/prototype_02/export_android.ps1`)
+and uploads them to itch.io with
 butler; see "Automatic itch.io release" in `README.md`. Run it only when the
 user asks for an itch.io release.
 
 Keep only `export/ShapeshiftersDuel/`, `export/TuningFork/`, their respective
-`ShapeshiftersDuel-Windows.zip` and `TuningFork-Windows.zip` archives, and any
-requested Web exports under `export/`. Upload the canonical archives when
+`ShapeshiftersDuel-Windows.zip` and `TuningFork-Windows.zip` archives, any
+requested Web exports and `export/ShapeshiftersDuel-Android/` under `export/`. Upload the canonical archives when
 publishing. Use a temporary directory outside `export/` for logs, test data,
 screenshots, extracted copies, and other working files.
 
