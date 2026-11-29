@@ -796,6 +796,8 @@ func _test_touch_inspection_and_locks() -> void:
 		"touch lock gives animation and sound feedback")
 	var shop_key: Variant = game.hud._layer_key("shop")
 	var sprite: Sprite2D = game.hud._lock_sprites[1]
+	# Restart the 0.3 s animation now, so a slow machine cannot finish it before the first frame.
+	game.hud.lock_animations[1] = Time.get_ticks_msec() / 1000.0
 	game.hud._update_lock_sprites()
 	var first_frame := sprite.region_rect
 	game.hud.lock_animations[1] -= 0.15 # the animation, 0.15 s later
