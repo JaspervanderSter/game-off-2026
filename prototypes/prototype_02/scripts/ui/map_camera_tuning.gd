@@ -4,7 +4,8 @@ extends RefCounted
 ## a phone the whole map and the title frame read too small, so the camera
 ## zooms in on the next opponent, follows the footsteps and the roads' traces,
 ## lets the player pan, and comes back to the next opponent after a few idle
-## seconds. On every device the player may also zoom with two fingers, the
+## seconds. Since 29 November 2026 it applies on every device, Windows
+## included. On every device the player may also zoom with two fingers, the
 ## wheel or a touchpad; that zoom too lasts until the idle return. These values are tuned live in a hidden panel (Ctrl+Shift+C, or a
 ## three-finger tap), saved in user:// so a phone keeps them across reloads.
 
@@ -13,7 +14,7 @@ enum Follow { SMOOTH_DAMP, LERP }
 
 const PATH := "user://map_camera.cfg"
 const DEFAULTS := {
-	"scope": Scope.MOBILE,
+	"scope": Scope.ALWAYS, # MOBILE until 29 Nov 2026, when Windows adopted it too
 	"map_zoom": 2.0, # times the whole-map framing
 	"follow": Follow.SMOOTH_DAMP,
 	"follow_time": 1.35, # seconds to (nearly) reach the target (0.9 until 29 Nov 2026)

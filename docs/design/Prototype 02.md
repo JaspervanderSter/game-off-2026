@@ -628,7 +628,8 @@ the engine with the game's assets, led to the title island:
   player may drag to pan; after 5 idle seconds the camera returns to the next
   opponent. The title frames its island and medallion more tightly (title
   fill 0.6), always keeping the medallion on screen.
-- Desktop keeps the one-screen map of "World-map composition and connections".
+- Desktop keeps the one-screen map of "World-map composition and connections"
+  (until 29 November 2026, when Windows adopted the zoomed camera too).
 - On every device the player may zoom the islands, from the whole map up to
   x4: two-finger pinch on phones, mouse wheel or touchpad pinch on the Web and
   Windows, centred on the fingers or cursor. Like a pan, it lasts until the
@@ -733,6 +734,14 @@ the engine with the game's assets, led to the title island:
   and no card should look recommended. With a mouse, hover only answers once
   the pointer has moved since the cards appeared. On touch, the opponent panel
   no longer previews a difficulty's hat.
+
+### 29 November 2026 — the zoomed map camera on Windows too
+
+- Used to the zoomed islands' camera on Android and in WebGL, the user asked
+  for it in the Windows build as well. **Its scope now defaults to every
+  device** (`MapCameraTuning` scope "Always"): the zoom on the next opponent,
+  the follow, the pan, the idle return and the tighter title apply on desktop
+  too. The hidden panel (Ctrl+Shift+C) can still set "Mobile only" or "Off".
 
 ## Playtest plan and completion criteria
 

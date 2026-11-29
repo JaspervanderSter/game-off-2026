@@ -12,8 +12,10 @@ func _ready() -> void:
 	PackDeck.save_path = "user://pack_decks_test_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	# Nor do they read or change the player's art style.
 	ArtStyle.save_path = "user://art_style_test_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
-	# Nor the map camera's tuning: the tests see its defaults on a desktop.
+	# Nor the map camera's tuning. The layout tests frame the whole map, so the
+	# zoomed camera (on every device by default) stays off outside its own test.
 	MapCameraTuning.persist = false
+	MapCameraTuning.values.scope = MapCameraTuning.Scope.OFF
 	ArtStyle.reload()
 	# Audio mode checks must never read or overwrite the player's preference.
 	preload("res://scripts/audio/alternate_audio.gd").save_path = "user://audio_mode_test_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -3135,8 +3137,11 @@ func _test_title_replay() -> void:
 ## The zoomed islands' camera of small screens (MapCameraTuning), forced on.
 func _test_map_camera() -> void:
 	MapCameraTuning.values = MapCameraTuning.DEFAULTS.duplicate()
+	check(MapCameraTuning.active() and MapCameraTuning.map_zoom() == 2.0 and MapCameraTuning.title_fill() == 0.6,
+		"every device, a desktop included, zooms the islands and the title by default")
+	MapCameraTuning.values.scope = MapCameraTuning.Scope.OFF
 	check(not MapCameraTuning.active() and MapCameraTuning.map_zoom() == 1.0 and MapCameraTuning.title_fill() == 0.0,
-		"a desktop keeps the whole map and the title's whole frame by default")
+		"turned off, the camera keeps the whole map and the title's whole frame")
 	MapCameraTuning.values.scope = MapCameraTuning.Scope.ALWAYS
 	var game = load("res://main.tscn").instantiate()
 	var path := "user://map_camera_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -3209,6 +3214,7 @@ func _test_map_camera() -> void:
 	check(Rect2(Vector2.ZERO, screen).has_point(medallion), "the filled title keeps its medallion on screen")
 	game.free()
 	MapCameraTuning.values = MapCameraTuning.DEFAULTS.duplicate()
+	MapCameraTuning.values.scope = MapCameraTuning.Scope.OFF
 	DirAccess.remove_absolute(path)
 
 
