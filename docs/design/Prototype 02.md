@@ -716,6 +716,18 @@ the engine with the game's assets, led to the title island:
 - The druid's duel (wand without shop) keeps a strip under its board for the
   crystals, so its board is slightly smaller than the hunter's.
 
+### 29 November 2026 — choice cards light together on touch screens
+
+- One of the three starting compositions sometimes started lit, especially on
+  mobile WebGL. Cause: hover follows the pointer position, and the click or tap
+  that opened the choice (often on a difficulty card at the same spot) left it
+  over one card; on a touch screen it stays there until the next tap.
+- **Decided:** on a touch screen, every choice card (compositions and unlocked
+  difficulties) shows its hover look at once, because the effect is pleasing
+  and no card should look recommended. With a mouse, hover only answers once
+  the pointer has moved since the cards appeared. On touch, the opponent panel
+  no longer previews a difficulty's hat.
+
 ## Playtest plan and completion criteria
 
 The expected audience includes jam players trying other participants' games, as

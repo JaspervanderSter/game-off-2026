@@ -115,6 +115,7 @@ const PACK_CARD_SIZE := Vector2i(176, 168)
 const DIFFICULTY_CARD_SIZE := Vector2i(168, 260)
 const CHOICE_HALO_MARGIN := 12
 const CHOICE_HALO_FADE := 0.16
+const CHOICE_POINTER_SLOP := 4.0 # pixels the mouse moves before choice cards answer hover
 const SHOP_SLIDE := 360.0 # pushes the whole shop column past the right edge
 const FIGHT_SLIDE := 180.0 # drops the fight button past the bottom edge
 const HEART_STAGGER := 0.26
@@ -173,6 +174,10 @@ var difficulty_halo: Texture2D
 var pack_halo: Texture2D
 var choice_hover := PackedFloat32Array()
 var choice_phase := -1
+# Where the pointer stood when the choice cards appeared: the click or tap that
+# led here must not leave one card looking hovered (see choice_hovered).
+var choice_pointer_start := Vector2.ZERO
+var choice_pointer_moved := false
 var frieze_round := 0
 var frieze_time := FRIEZE_SLIDE
 var _tooltip_row := -1 # wand upgrade row whose tooltip is showing
@@ -252,12 +257,29 @@ func _advance_choice_hover(dt: float) -> void:
 		choice_phase = game.phase
 		choice_hover.resize(card_count)
 		choice_hover.fill(0.0)
-	var mouse := get_global_mouse_position()
+		choice_pointer_start = get_global_mouse_position()
+		choice_pointer_moved = false
+	if get_global_mouse_position().distance_to(choice_pointer_start) > CHOICE_POINTER_SLOP:
+		choice_pointer_moved = true
 	for i in card_count:
 		var rect := difficulty_rect(i) if picking_difficulty else pack_rect(i)
 		var selectable: bool = not picking_difficulty or (game.is_difficulty_unlocked(i) and not unlock_animation_active())
-		var target := 1.0 if selectable and rect.has_point(mouse) else 0.0
+		var target := 1.0 if selectable and choice_hovered(rect) else 0.0
 		choice_hover[i] = move_toward(choice_hover[i], target, dt / CHOICE_HALO_FADE)
+
+
+## A touch screen has no hover: every choice card shows its hover look at once.
+func choice_all_lit() -> bool:
+	return game.touch_input or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+## Whether a choice card shows as hovered. With a mouse, only once the pointer
+## has moved since the cards appeared: the click that opened them would
+## otherwise light the card that happens to sit under it.
+func choice_hovered(rect: Rect2) -> bool:
+	if choice_all_lit():
+		return true
+	return choice_phase == game.phase and choice_pointer_moved and rect.has_point(get_global_mouse_position())
 
 
 ## The frieze slides one step left when the next round of the same duel begins;
@@ -680,9 +702,9 @@ static func difficulty_rect(i: int) -> Rect2:
 
 ## Opponent hat shown in the enemy panel: the hovered card previews its level.
 func shown_difficulty() -> int:
-	if game.phase == game.Phase.DIFFICULTY and not unlock_animation_active():
+	if game.phase == game.Phase.DIFFICULTY and not unlock_animation_active() and not choice_all_lit():
 		for i in Difficulty.COUNT:
-			if game.is_difficulty_unlocked(i) and difficulty_rect(i).has_point(get_global_mouse_position()):
+			if game.is_difficulty_unlocked(i) and choice_hovered(difficulty_rect(i)):
 				return i
 	return game.enemy.ai_level
 
@@ -1922,12 +1944,11 @@ func _draw_choice_halo(card: Rect2, texture: Texture2D, index: int) -> void:
 ## Three opponent hats, from the modest apprentice to the glowing archmage.
 func _draw_difficulty_choice() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
-	var mouse := get_global_mouse_position()
 	for i in Difficulty.COUNT:
 		var r := difficulty_rect(i)
 		var unlocked: bool = game.is_difficulty_unlocked(i)
 		var revealing := i == unlock_level
-		var hovered := unlocked and not unlock_animation_active() and r.has_point(mouse)
+		var hovered := unlocked and not unlock_animation_active() and choice_hovered(r)
 		var reveal_age := unlock_time - UNLOCK_CLICK
 		var opening := smoothstep(0.0, UNLOCK_OPEN_TIME, reveal_age) if revealing else 0.0
 		var pulse := sin(PI * smoothstep(0.0, 0.58, reveal_age)) if revealing else 0.0
@@ -1977,11 +1998,10 @@ func _draw_difficulty_unlock(card: Rect2, lock_pos: Vector2, opening: float, age
 
 
 func _draw_pack_choice() -> void:
-	var mouse := get_global_mouse_position()
 	for i in game.offered_packs.size():
 		var pack: Dictionary = game.pack_at(i)
 		var r := pack_rect(i)
-		var hovered := r.has_point(mouse)
+		var hovered := choice_hovered(r)
 		_draw_choice_halo(r, pack_halo, i)
 		_panel(r, Color(0.22, 0.16, 0.1) if hovered else Color(0.14, 0.1, 0.08))
 		var emblem_pos := Vector2(r.get_center().x, r.position.y + 31)
