@@ -5,11 +5,11 @@ extends RefCounted
 ## introduced is absent for both wizards. Duels outside the journey (tests,
 ## balance tools) use the complete set, which is the default.
 
-const SHOP := "shop" # creature stall, income and gold for lost hearts
+const SHOP := "shop" # creature stall (buying and selling), income and gold for lost hearts
 const WAND := "wand" # shapeshifting one's own creatures, charge crystals
 const HEX := "hex" # shapeshifting enemy creatures
 const ANIMAL_BONUS := "animal_bonus" # ally_shift effects (rabbit leap, skunk fear)
-const TRADE := "trade" # selling, rerolling and locking offers
+const TRADE := "trade" # rerolling and locking offers
 const HARVEST := "harvest" # peasants and their harvest
 const MERGE := "merge" # three identical creatures make a star
 const CASTERS := "casters" # pyromancer and frost mage in the shop and openings

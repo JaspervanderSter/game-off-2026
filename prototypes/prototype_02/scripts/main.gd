@@ -45,6 +45,10 @@ const FIELD_FULL_FLASH := 0.9
 var reroll_sense_time := 0.0
 ## Spotlight on the rule this duel's opponent introduces, the first time it shows.
 var spotlight := RuleSpotlight.new()
+## True while the merchant's first stall waits for the trading kit, the
+## once-per-journey arrival of the reroll button and the padlocks
+## (Hud.begin_trade_kit).
+var trade_kit_pending := false
 ## True while a replayed duel waits, paused, for the player to confirm leaving it.
 var abandon_asked := false
 ## The fight button's lesson: the hunter's first preparation spotlights the
@@ -422,10 +426,12 @@ func _start_duel() -> void:
 	merge_lesson_done = false
 	field_full_flash = 0.0
 	var rule := journey.rule_to_introduce(opponent)
+	trade_kit_pending = rule == Ruleset.TRADE
 	if rule == Ruleset.TRADE:
 		# Trading has no spotlight: it pushed a reroll as soon as the stall
-		# opened, when a reroll is pointless. The reroll button glints instead,
-		# in every duel, while a reroll makes sense (playtest, 21 November 2026).
+		# opened, when a reroll is pointless. The trading kit brings the reroll
+		# button and the padlocks instead (29 November 2026), and the button
+		# glints, in every duel, while a reroll makes sense (21 November 2026).
 		rule = ""
 	if opponent == 0 and 0 not in journey.completed and FIGHT_LESSON not in journey.introduced:
 		rule = FIGHT_LESSON
@@ -1265,6 +1271,7 @@ func _process(dt: float) -> void:
 	_apply_shake(dt)
 	_advance_ui(dt)
 	_watch_rule_spotlight()
+	_watch_trade_kit()
 	if not abandon_asked:
 		spotlight.advance(dt)
 	field_full_flash = maxf(0.0, field_full_flash - dt)
@@ -1386,6 +1393,17 @@ func _spotlight(at: Vector2, radii: Vector2, follow: Unit = null, hold := RuleSp
 	if spotlight.rule not in journey.introduced:
 		journey.introduced.append(spotlight.rule)
 		_save_difficulty_progress(unlocked_difficulty)
+
+
+## The trading kit plays once the merchant's first stall is in place, and
+## never again: trading is then recorded as introduced.
+func _watch_trade_kit() -> void:
+	if trade_kit_pending and phase == Phase.PREP and shop_out <= 0.0 and not enemy_preparing:
+		trade_kit_pending = false
+		hud.begin_trade_kit()
+		if Ruleset.TRADE not in journey.introduced:
+			journey.introduced.append(Ruleset.TRADE)
+			_save_difficulty_progress(unlocked_difficulty)
 
 
 ## Starts the spotlight when its rule first shows up: interface elements as

@@ -945,7 +945,8 @@ the hex, clicking an enemy during a fight neither fizzles nor plays `ui/fail`;
 before trading, right-clicking an offer to lock it is silent too.
 Characters without magic never cast. The Hunter teaches placement; the Druid
 introduces the wand in encounter 2, the Lumberjack introduces the shop in encounter
-3, and the Swamp witch introduces hexes. The town introduces trading,
+3 (buying and selling: what can be bought can be sold back), and the Swamp
+witch introduces hexes. The town introduces trading (rerolls and locks),
 harvest, merging, casters and frenzy; the school introduces the wand upgrades.
 The enemy panel uses the selected opponent's portrait. See [Journey and
 Opponents](../../docs/design/prototype_02/Journey%20and%20Opponents.md) for all
@@ -993,8 +994,15 @@ enemy creature for hexes, the first allied bonus shapeshift, the first harvest,
 the first mergeable pair, the first caster channelling, and the timer bar when
 frenzy starts. Combat slows to a quarter speed while the dimming is full.
 Trading (the merchant) has no spotlight: lighting the reroll button as the stall
-opened pushed a pointless reroll. The reroll button's glint, played only while a
-reroll makes sense (see the shop rules above), shows it instead.
+opened pushed a pointless reroll. Instead, the trading kit (`Hud.begin_trade_kit`)
+plays once in the journey, when the merchant's first stall settles: until then
+the reroll button and the padlocks are hidden; the button is stamped down under
+the stall from almost twice its size, a spark rises from it up the lock column
+and stamps each padlock onto its offer, bottom to top, shut with its click, then
+it springs open with its own; each impact raises a ring of dust and the stall
+thumps; the button glints once (about 2.4 s in all). Trading is then saved as
+introduced, so the kit never plays again. Afterwards, the reroll button's glint,
+played only while a reroll makes sense (see the shop rules above), is its only cue.
 
 The harvest shows the coin rather than the peasant: the opening starts on a
 harvester (the player's first one when it has any) and its coin fan, follows its

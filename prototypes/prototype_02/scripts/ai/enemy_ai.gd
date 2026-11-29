@@ -213,7 +213,7 @@ static func shop_step(state: WizardState, rng: RandomNumberGenerator, profile: D
 				can_build = true
 		var replace := false
 		if full and target == null and (bench_full or not can_build):
-			if not difficulty.replace or not state.rules.has(Ruleset.TRADE) or value + need * 20 < replacement_value:
+			if not difficulty.replace or not state.rules.has(Ruleset.SHOP) or value + need * 20 < replacement_value:
 				continue
 			replace = true
 		var price: int = CreatureDB.get_form(id).price

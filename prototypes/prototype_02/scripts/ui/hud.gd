@@ -46,6 +46,20 @@ const INSPECT_RADIUS := 26.0
 const LOCK_ANIMATION_TIME := Padlock.STEPS / Padlock.FPS
 var _lock_sprites: Array[Sprite2D] = []
 var lock_animations := {}
+## Trading kit (chosen 29 November 2026), played once in the journey as the
+## merchant's first stall settles: the reroll button is stamped down under the
+## stall, a spark rises from it up the lock column and stamps each padlock onto
+## its offer as it passes, shut, then it springs open; each impact raises a ring
+## of dust and the stall thumps; the button glints once.
+const KIT_LAND := 0.3 # the reroll button's impact
+const KIT_STAMP := 0.12 # the button shrinks from KIT_BUTTON_STAMP to size in this time
+const KIT_BUTTON_STAMP := 1.9
+const KIT_LOCK_STAMP := 2.2 # a padlock's size as its stamp starts
+const KIT_SPARK_SPEED := 420.0 # pixels per second up the lock column
+const KIT_HOLD := 0.36 # a padlock stays shut this long before springing open
+const KIT_DUST_TIME := 0.4
+const KIT_GLINT_DELAY := 0.12 # after the last padlock opened
+var trade_kit_time := -1.0
 
 const ABANDON_HOVER_SCALE := 1.08
 const CONFIRM_MEDALLION := Vector2(640, 300)
@@ -200,6 +214,7 @@ func _process(dt: float) -> void:
 	advance_loss_rewards(dt)
 	advance_harvest(dt)
 	advance_offer_flips(dt)
+	advance_trade_kit(dt)
 	var now := Time.get_ticks_msec() / 1000.0
 	for i in lock_animations.keys():
 		if now - float(lock_animations[i]) >= LOCK_ANIMATION_TIME:
@@ -519,7 +534,7 @@ func animate_lock(i: int) -> void:
 ## Whether offer i shows its lock button: while trading in the shop, unless a
 ## creature is being dragged in to sell, or the offer is empty or turning over.
 func lock_button_shown(i: int) -> bool:
-	return game.ruleset.has(Ruleset.TRADE) and game.ruleset.has(Ruleset.SHOP) and game.phase == game.Phase.PREP \
+	return not _kit_hides(_kit_lock_arrival(i)) and game.ruleset.has(Ruleset.TRADE) and game.ruleset.has(Ruleset.SHOP) and game.phase == game.Phase.PREP \
 		and not (game.drag != null and game.shop_drag_index < 0) and smoothstep(0.0, 1.0, float(game.shop_out)) < 1.0 \
 		and i < game.player.offers.size() and game.player.offers[i] != "" and _offer_flip(i).is_empty()
 
@@ -551,10 +566,25 @@ func _update_lock_sprites() -> void:
 		if not shown:
 			continue
 		var at := offer_lock_rect(i).get_center() + slide
+		var age := now - float(lock_animations.get(i, -100.0))
+		var shut: bool = game.player.locked[i]
+		var size := Padlock.BUTTON_SCALE / Padlock.PX
+		if trade_kit_active() and not lock_animations.has(i):
+			# The kit: stamped shut onto the offer, then springs open.
+			var since := trade_kit_time - _kit_lock_arrival(i)
+			size *= lerpf(KIT_LOCK_STAMP, 1.0, smoothstep(0.0, 0.08, since))
+			shut = shut or since < KIT_HOLD
+			age = maxf(since, 0.0) if since < KIT_HOLD else since - KIT_HOLD
+		var punch := kit_stall_punch()
+		if punch != 1.0:
+			var centre := stall_rect().get_center() + slide
+			at = centre + (at - centre) * punch
+			size *= punch
 		if sprite.position != at:
 			sprite.position = at
-		var age := now - float(lock_animations.get(i, -100.0))
-		var region := Padlock.region(Padlock.frame(game.player.locked[i], age))
+		if sprite.scale.x != size:
+			sprite.scale = Vector2.ONE * size
+		var region := Padlock.region(Padlock.frame(shut, age))
 		if sprite.region_rect != region:
 			sprite.region_rect = region
 
@@ -681,7 +711,9 @@ static func charge_pos(i: int) -> Vector2:
 func _refresh_layers() -> void:
 	game.spotlight.update_mask(_layers.spotlight_mask.node)
 	var slide := smoothstep(0.0, 1.0, float(game.shop_out))
-	_layers.stall.node.position.x = SHOP_SLIDE * slide
+	var punch := kit_stall_punch() # the trading kit's thumps
+	_layers.stall.node.position = Vector2(SHOP_SLIDE * slide, 0) + stall_rect().get_center() * (1.0 - punch)
+	_layers.stall.node.scale = Vector2.ONE * punch
 	_layers.stall.node.visible = game.ruleset.has(Ruleset.SHOP) and slide < 1.0
 	for layer_name in _layers:
 		var layer: Dictionary = _layers[layer_name]
@@ -735,7 +767,8 @@ func _shop_key() -> Array:
 		key.append(Time.get_ticks_msec()) # the glint crosses the fight button
 	else:
 		key.append(-1)
-	if not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0:
+	key.append(game.trade_kit_pending)
+	if not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0 or trade_kit_active():
 		key.append(Time.get_ticks_msec()) # offers turn over, or the glint crosses the reroll button
 	return key
 
@@ -1305,7 +1338,10 @@ func _draw_shop_column() -> void:
 	Shapes.set_transform(_ci, Vector2(SHOP_SLIDE * k, 0), 0.0, Vector2.ONE)
 	# The stall and the scroll appear as the journey introduces their rules.
 	if game.ruleset.has(Ruleset.SHOP):
+		var punch := kit_stall_punch() # the trading kit's thumps
+		Shapes.set_transform(_ci, Vector2(SHOP_SLIDE * k, 0) + stall_rect().get_center() * (1.0 - punch), 0.0, Vector2.ONE * punch)
 		_draw_shop()
+		Shapes.set_transform(_ci, Vector2(SHOP_SLIDE * k, 0), 0.0, Vector2.ONE)
 	if game.ruleset.any_upgrade():
 		_draw_wand_scroll()
 	# The fight button sits under the board: it drops out of sight instead.
@@ -1338,7 +1374,7 @@ func _draw_stall() -> void:
 
 func _draw_shop() -> void:
 	var trading: bool = game.ruleset.has(Ruleset.TRADE)
-	var selling: bool = trading and game.drag != null and game.shop_drag_index < 0
+	var selling: bool = game.drag != null and game.shop_drag_index < 0
 	for i in Rules.SHOP_SIZE:
 		var r := offer_rect(i)
 		var id: String = game.player.offers[i] if i < game.player.offers.size() else ""
@@ -1359,8 +1395,36 @@ func _draw_shop() -> void:
 		elif game.player.locked[i]:
 			var mark := r.position + Vector2(266, 19) - Padlock.ORIGIN / Padlock.PX
 			_ci.draw_texture_rect_region(Padlock.texture(), Rect2(mark, Vector2(Padlock.SIZE) / Padlock.PX), Padlock.region(Padlock.frame(true, INF)))
-	if not trading:
-		return # no reroll and no selling before the journey introduces trading
+	if trading and not _kit_hides(0.0): # no reroll before the journey introduces trading
+		_draw_reroll_button()
+		_draw_kit_effects()
+	if selling: # selling comes with the stall itself
+		var r := shop_rect()
+		var over := r.has_point(get_global_mouse_position())
+		_ci.draw_rect(r, Color(0.9, 0.7, 0.1, 0.35 if over else 0.18))
+		_ci.draw_rect(r, Icons.GOLD, false, 3.0)
+		Icons.coin(_ci, r.get_center(), 34)
+		Icons.arrow_right(_ci, r.get_center() + Vector2(0, -60), 22, Icons.GOLD)
+
+
+func _draw_reroll_button() -> void:
+	var base := Shapes.current_transform(_ci)
+	var landing := trade_kit_active() and trade_kit_time < KIT_LAND
+	if landing:
+		# The kit's button is stamped down from far larger.
+		var s := lerpf(KIT_BUTTON_STAMP, 1.0, smoothstep(KIT_LAND - KIT_STAMP, KIT_LAND, trade_kit_time))
+		var c := reroll_rect().get_center()
+		var own := Transform2D(0.0, Vector2.ONE * s, 0.0, c * (1.0 - s))
+		var xform := base * own
+		Shapes.set_transform(_ci, xform.origin, 0.0, xform.get_scale())
+	_draw_reroll_face()
+	if landing:
+		Shapes.set_transform(_ci, base.origin, 0.0, base.get_scale())
+	if trade_kit_active() and trade_kit_time >= _kit_glint_start() and trade_kit_time <= _kit_glint_start() + REROLL_GLINT_SWEEP:
+		_draw_reroll_glint(reroll_rect(), (trade_kit_time - _kit_glint_start()) / REROLL_GLINT_SWEEP)
+
+
+func _draw_reroll_face() -> void:
 	var reroll_ok: bool = game.player.can_reroll()
 	_panel(reroll_rect(), Color(0.23, 0.18, 0.12) if reroll_ok else Color(0.1, 0.09, 0.08))
 	Icons.restart(_ci, reroll_rect().position + Vector2(30, 18), 11, Icons.GOLD if reroll_ok else Color.DIM_GRAY)
@@ -1371,13 +1435,6 @@ func _draw_shop() -> void:
 	var glint := reroll_glint(game.reroll_sense_time)
 	if glint >= 0.0:
 		_draw_reroll_glint(reroll_rect(), glint)
-	if selling:
-		var r := shop_rect()
-		var over := r.has_point(get_global_mouse_position())
-		_ci.draw_rect(r, Color(0.9, 0.7, 0.1, 0.35 if over else 0.18))
-		_ci.draw_rect(r, Icons.GOLD, false, 3.0)
-		Icons.coin(_ci, r.get_center(), 34)
-		Icons.arrow_right(_ci, r.get_center() + Vector2(0, -60), 22, Icons.GOLD)
 
 
 func _draw_empty_offer(r: Rect2) -> void:
@@ -1405,6 +1462,93 @@ func begin_reroll_flip(before: Array) -> void:
 	for i in mini(before.size(), game.player.offers.size()):
 		if game.player.offers[i] != before[i]:
 			offer_flips.append({"slot": i, "from": before[i], "start": offer_flips.size() * OFFER_FLIP_STAGGER})
+
+
+## Starts the trading kit (main._watch_trade_kit): once in the journey, as the
+## merchant's first stall settles.
+func begin_trade_kit() -> void:
+	trade_kit_time = 0.0
+	Sfx.play("ui/place")
+
+
+func trade_kit_active() -> bool:
+	return trade_kit_time >= 0.0
+
+
+## Seconds into the kit at which the rising spark stamps lock button i's padlock.
+func _kit_lock_arrival(i: int) -> float:
+	return KIT_LAND + (reroll_rect().get_center().y - offer_lock_rect(i).get_center().y) / KIT_SPARK_SPEED
+
+
+func _kit_glint_start() -> float:
+	return _kit_lock_arrival(0) + KIT_HOLD + LOCK_ANIMATION_TIME + KIT_GLINT_DELAY
+
+
+## Whether an element the kit brings at `arrival` is still to come: hidden
+## while the merchant's first stall waits for the kit, and until it arrives.
+func _kit_hides(arrival: float) -> bool:
+	return game.trade_kit_pending or (trade_kit_active() and trade_kit_time < arrival)
+
+
+## The kit's impacts as [time, centre, size]: the reroll button stamped down,
+## then each padlock (only on offers that show one).
+func _kit_impacts() -> Array:
+	var hits := [[KIT_LAND, reroll_rect().get_center(), 1.4]]
+	for i in Rules.SHOP_SIZE:
+		if game.player.offers[i] != "":
+			hits.append([_kit_lock_arrival(i), offer_lock_rect(i).get_center(), 1.0])
+	return hits
+
+
+func advance_trade_kit(dt: float) -> void:
+	if not trade_kit_active():
+		return
+	var previous := trade_kit_time
+	trade_kit_time += dt
+	for i in Rules.SHOP_SIZE:
+		if game.player.offers[i] == "" or lock_animations.has(i):
+			continue
+		for moment: Array in [[_kit_lock_arrival(i), "ui/lock"], [_kit_lock_arrival(i) + KIT_HOLD, "ui/unlock"]]:
+			if previous < moment[0] and trade_kit_time >= moment[0]:
+				Sfx.play(moment[1])
+	if trade_kit_time >= _kit_glint_start() + REROLL_GLINT_SWEEP:
+		trade_kit_time = -1.0
+
+
+## The stall's scale around its centre during the kit: it thumps at each
+## impact, like a counter under a stamp.
+func kit_stall_punch() -> float:
+	if not trade_kit_active():
+		return 1.0
+	var scale := 1.0
+	for hit: Array in _kit_impacts():
+		var age: float = trade_kit_time - float(hit[0])
+		if age >= 0.0 and age <= 0.3:
+			scale += 0.035 * float(hit[2]) * exp(-age * 14.0) * cos(age * 30.0)
+	return scale
+
+
+## The kit's spark rising from the reroll button up the lock column, and a
+## ring of dust at each impact.
+func _draw_kit_effects() -> void:
+	if not trade_kit_active():
+		return
+	var t := trade_kit_time
+	if t >= KIT_LAND and t <= _kit_lock_arrival(0):
+		var x := offer_lock_rect(0).get_center().x
+		var y := reroll_rect().get_center().y - (t - KIT_LAND) * KIT_SPARK_SPEED
+		for j in 4:
+			var p := Vector2(x, y + j * 10.0)
+			if p.y <= reroll_rect().get_center().y:
+				Icons.star(_ci, p, 8.0 * (1.0 - j / 4.0), Color(1.0, 0.92, 0.6, 1.0 - j / 4.0))
+	for hit: Array in _kit_impacts():
+		var k: float = (t - float(hit[0])) / KIT_DUST_TIME
+		if k < 0.0 or k >= 1.0:
+			continue
+		var ring := PackedVector2Array()
+		for j in 25:
+			ring.append(hit[1] + Vector2.from_angle(TAU * j / 24.0) * Vector2(1.4, 0.6) * (18.0 + 40.0 * k) * float(hit[2]))
+		Shapes.polyline(_ci, ring, Color(0.86, 0.74, 0.52, 0.7 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0, true)
 
 
 func advance_offer_flips(dt: float) -> void:

@@ -37,10 +37,10 @@ Related notes: [[Prototype 02]], [[Roster and Transformation Map]],
 | ---: | --- | --- | --- | --- | --- |
 | 1 | Forest | Hunter | No | Placing creatures, automatic combat, hearts lost per surviving enemy | One wolf |
 | 2 | Forest | Druid | Yes | The wand: shapeshifting one's own creatures (blessing), charge crystals | Deer and wolf |
-| 3 | Forest | Lumberjack | No | Creature shop: buying, income every round, gold for lost hearts | Two spearmen and a wolf |
+| 3 | Forest | Lumberjack | No | Creature shop: buying and selling, income every round, gold for lost hearts | Two spearmen and a wolf |
 | 4 | Forest | Swamp witch | Yes | Hex: shapeshifting and stunning enemy creatures | A rabbit, a wolf, a deer and an archer |
 | 5 | Forest (boss) | Archdruid | Yes | Animal bonuses after an allied shapeshift (rabbit leap within the forest roster) | Two wolves, two rabbits and a spearman |
-| 6 | Town | Merchant | No | Selling, rerolling and locking offers | Troupe |
+| 6 | Town | Merchant | No | Rerolling and locking offers | Troupe |
 | 7 | Town | Innkeeper | No | Peasants and their harvest | Tavern |
 | 8 | Town | Thief | No | Merging three identical creatures into a star | Shadows (the player: three shield guardians, see "Merge lesson") |
 | 9 | Town | Court mage | Yes | Casters (pyromancer, frost mage) and cancelling their spell by shapeshifting them | Arcane |
@@ -252,8 +252,13 @@ defaults and can be revised.
 
 - **Before the shop (opponents 1–2):** no creature stall, no gold counter and no
   gold for lost hearts. Each round both sides fight with their opening.
-- **Before trading (opponents 1–5):** no reroll button; selling and locking
-  offers do nothing. A right click on an offer gives no feedback at all, no
+- **Selling comes with the shop (opponent 3 on):** what can be bought can be
+  sold back, from the lumberjack's first stall. It used to wait for the
+  merchant, which felt odd as soon as the stall appeared (playtest, 29 November
+  2026; chosen among four ways to split trading).
+- **Before trading (opponents 1–5):** no reroll button and no padlocks; locking
+  offers does nothing. The padlock stays with the reroll, which it protects
+  against. A right click on an offer gives no feedback at all, no
   error sound (confirmed after a playtest, 21 November 2026).
 - **Before the wand (opponent 1):** neither side can cast; charge crystals are
   hidden. With the druid, casts on one's own creatures only; hexes on enemy
@@ -409,7 +414,7 @@ blocked, and combat slows to a quarter speed while the dimming is full.
 | Shop (lumberjack) | Creature stall | Shop in place |
 | Hex (swamp witch) | The enemy the hex cue invites (her rabbit), followed | First fight |
 | Animal bonus (archdruid) | The creature, followed | First allied shapeshift into a bonus form |
-| Trading (merchant) | No spotlight: the reroll button glints (see "Trading lesson") | Whenever a reroll makes sense |
+| Trading (merchant) | No spotlight: the trading kit, then the reroll button's glint (see "Trading lesson") | Kit: her first stall in place; glint: whenever a reroll makes sense |
 | Harvest (innkeeper) | The harvester's coins, followed into the purse | First fight with a harvester |
 | Merging (thief) | The three shield guardians (or the first identical pair) | Shop in place with copies |
 | Casters (court mage) | The caster, followed | First spell channel |
@@ -517,6 +522,21 @@ proposals in the real merchant duel:
   spring), a heavy iron clunk, a magic bell chord, wooden "tok"s, and any
   metallic ring after the click, which sounds like glass.
 - **A new round's offers are already on the stall** as it slides in.
+- **The trading kit brings the reroll button and the padlocks** (chosen 29
+  November 2026 from two rounds of four playable proposals), once in the journey,
+  as the merchant's first stall settles; they are hidden until then. The button
+  is stamped down under the stall from almost twice its size; a spark rises
+  from it up the lock column and stamps each padlock onto its offer, bottom to
+  top, shut with its click; each then springs open with its own. Each impact
+  raises a ring of dust and the whole stall thumps; the button glints once. No
+  dimming, no text, about 2.4 s. It never plays again, not even when the
+  merchant is replayed. The padlock never glints: before the thief, duplicates
+  are worth nothing, so no moment is clearly the right one to lock.
+  Rejected: an offer arriving already locked; a rounded-rectangle spotlight on
+  the stall (it brought back the dimming that made a reroll feel compulsory);
+  offers turning over at every round's free refresh; and, for the kit, bursts
+  of stars with jolts, a rising scale of clicks with popping padlocks and a
+  closing chime, and padlocks falling from above the awning.
 
 Implementation choices: the glint starts 0.5 s after a reroll starts making
 sense and crosses the button in 0.75 s every 3 s; a panel turns in 0.5 s, 0.08 s

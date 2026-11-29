@@ -366,9 +366,10 @@ func merge(source: OwnedCreature, target: OwnedCreature) -> bool:
 	return true
 
 
-## Sells for the purchase price (delegated default), once trading is introduced.
+## Sells for the purchase price (delegated default) as soon as the stall
+## exists: what can be bought can be sold back.
 func can_sell(c: OwnedCreature) -> bool:
-	return rules.has(Ruleset.TRADE) and c in creatures
+	return rules.has(Ruleset.SHOP) and c in creatures
 
 
 func sell(c: OwnedCreature) -> bool:

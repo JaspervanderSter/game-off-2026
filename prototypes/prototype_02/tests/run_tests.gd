@@ -3263,7 +3263,15 @@ func _test_journey_rules() -> void:
 	DirAccess.remove_absolute(lock_progress)
 	var a := s.add_creature("archer")
 	var b := s.add_creature("archer")
-	check(not s.can_merge(a, b) and not s.can_sell(a) and not s.sell(a), "no merge before the thief and no selling before the merchant")
+	check(not s.can_merge(a, b), "no merge before the thief")
+	var before_shop := WizardState.new(0)
+	before_shop.rules = OpponentDB.ruleset(1)
+	var unsold := before_shop.add_creature("archer")
+	check(not before_shop.can_sell(unsold) and not before_shop.sell(unsold), "no selling before the lumberjack's stall")
+	var sold := s.add_creature("wolf")
+	var sold_gold := s.gold
+	check(s.can_sell(sold) and s.sell(sold) and s.gold == sold_gold + sold.price() and sold not in s.creatures,
+		"selling comes with the stall, before the merchant's reroll and locks")
 	s.add_creature("peasant")
 	check(s.harvest_total() == 0, "no harvest before the innkeeper")
 	check(not s.can_buy_upgrade("recharge") and EnemyAI.next_upgrade(s) == "", "no wand upgrade before the school")
@@ -3700,8 +3708,29 @@ func _test_rule_spotlight() -> void:
 	game.journey.completed.assign(range(5))
 	game.new_duel()
 	game.choose_stage(5)
-	check(not game.spotlight.pending() and Ruleset.TRADE not in game.journey.introduced,
-		"the merchant's trading has no spotlight: the reroll button glints when a reroll makes sense")
+	check(not game.spotlight.pending() and Ruleset.TRADE not in game.journey.introduced and game.trade_kit_pending,
+		"the merchant's trading has no spotlight: her first stall waits for the trading kit")
+	game.choose_pack(0)
+	check(game.hud._kit_hides(0.0) and not hud.lock_button_shown(0),
+		"the reroll button and the padlocks wait for the kit while the stall slides in")
+	game.shop_out = 0.0
+	game.enemy_preparing = false
+	game._watch_trade_kit()
+	check(hud.trade_kit_active() and not game.trade_kit_pending and Ruleset.TRADE in game.journey.introduced,
+		"the trading kit plays once the stall settles, and trading is recorded as introduced")
+	hud.advance_trade_kit(Hud.KIT_LAND + 0.03)
+	check(hud.kit_stall_punch() > 1.0, "the stall thumps as the reroll button is stamped down")
+	hud.advance_trade_kit(hud._kit_lock_arrival(0) - 0.01 - hud.trade_kit_time)
+	check(not hud._kit_hides(0.0) and hud.lock_button_shown(2) and not hud.lock_button_shown(0),
+		"the kit stamps the reroll button first, then the padlocks from the bottom up")
+	hud.advance_trade_kit(5.0)
+	check(not hud.trade_kit_active() and hud.lock_button_shown(0), "after the kit, the stall works as in any trading duel")
+	game.new_duel()
+	game.choose_stage(5)
+	check(not game.trade_kit_pending, "the trading kit never plays again, not even when replaying the merchant")
+	game.journey.introduced.erase(Ruleset.TRADE)
+	game.new_duel()
+	game.choose_stage(5)
 	game.choose_pack(0)
 	var hovered: OwnedCreature = game.player.creatures[0]
 	game.hover_info = {"owned": hovered}
