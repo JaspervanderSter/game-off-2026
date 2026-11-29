@@ -70,6 +70,12 @@ var enemy_action := {}
 var enemy_moves := {}
 var _enemy_wait := 0.0
 var hover_info := {}
+## Inspection consumes taps instead of buying, dragging or casting.
+var inspecting := false
+var inspection_info := {}
+var inspection_upgrade := -1
+var inspection_phase := -1
+var touch_input := false
 var last_result := {}
 var last_damage := 0.0
 var last_damage_team := -1
@@ -95,6 +101,26 @@ var alternate_audio: Node
 ## The HTML loading screen owns the one Web launch click and white transition.
 var web_title_pending := false
 var _web_title_callback: JavaScriptObject
+
+
+func inspection_available() -> bool:
+	return phase in [Phase.PACK, Phase.PREP, Phase.COMBAT] and not map_screen.visible
+
+
+func close_inspection() -> void:
+	inspecting = false
+	inspection_info = {}
+	inspection_upgrade = -1
+
+
+func _inspect_at(pos: Vector2) -> void:
+	inspection_upgrade = hud.upgrade_at(pos)
+	inspection_info = {} if inspection_upgrade >= 0 else _hover_at(pos)
+	if inspection_upgrade < 0 and inspection_info.is_empty():
+		close_inspection()
+	elif not inspection_info.is_empty():
+		# A stable panel clear of the finger, large enough for the existing icons.
+		inspection_info.pos = Vector2(326, 514)
 
 
 func _ready() -> void:
@@ -181,6 +207,7 @@ func _start_web_title(_args: Array) -> void:
 ## The menu is the title in the map's sky: from the islands the camera pans
 ## up to it; on Web it waits for the HTML loading screen's Play transition.
 func show_menu(launch := false) -> void:
+	close_inspection()
 	music.transition_to("")
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	map_screen.show()
@@ -191,6 +218,7 @@ func show_menu(launch := false) -> void:
 
 ## The journey's islands: a camera pan down from the title, or a cut after a duel.
 func show_map() -> void:
+	close_inspection()
 	music.transition_to("")
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	var from_title: bool = map_screen.visible and map_screen.on_title()
@@ -227,6 +255,7 @@ func choose_stage(index: int) -> void:
 ## `show` false leaves the map hidden, ready for show_map (see leave_duel);
 ## `to_map` false leaves the duel screen up for a retry (see retry_duel).
 func new_duel(show := true, to_map := true) -> void:
+	close_inspection()
 	if battle != null:
 		battle.queue_free()
 		battle = null
@@ -843,6 +872,8 @@ func cycle_environment() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		touch_input = true
 	if transition.active():
 		get_viewport().set_input_as_handled()
 		return
@@ -874,6 +905,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				cancel_abandon()
 		get_viewport().set_input_as_handled()
 		return
+	if inspecting and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		close_inspection()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and can_abandon():
 		ask_abandon()
 		get_viewport().set_input_as_handled()
@@ -902,6 +937,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## reacts to a click shows a cursor that says so. Casts on the combat board are
 ## the exception, read by _cast_at and _cast_cursor.
 func _press_target(pos: Vector2) -> Array:
+	if inspection_available() and pos.distance_to(Hud.INSPECT_POS) < Hud.INSPECT_RADIUS:
+		return ["inspect", -1]
 	if can_abandon() and pos.distance_to(Hud.ABANDON_POS) < Hud.ABANDON_RADIUS:
 		return ["abandon", -1]
 	match phase:
@@ -922,6 +959,8 @@ func _press_target(pos: Vector2) -> Array:
 			if pos.distance_to(Rules.FIGHT_CENTER) < Rules.FIGHT_RADIUS:
 				return ["fight", -1]
 			for i in Rules.SHOP_SIZE:
+				if ruleset.has(Ruleset.TRADE) and player.offers[i] != "" and Hud.offer_lock_rect(i).has_point(pos):
+					return ["lock", i]
 				if Hud.offer_rect(i).has_point(pos):
 					return ["offer", i]
 			if _owned_at(pos) != null:
@@ -936,8 +975,21 @@ func _press_target(pos: Vector2) -> Array:
 
 func _left_press(pos: Vector2) -> void:
 	var target := _press_target(pos)
+	if target[0] == "inspect":
+		if inspecting:
+			close_inspection()
+		else:
+			inspecting = true
+			inspection_phase = phase
+		Sfx.play("ui/click")
+		return
+	if inspecting:
+		_inspect_at(pos)
+		return
 	var index: int = target[1]
 	match target[0]:
+		"lock":
+			_toggle_offer_lock(index)
 		"abandon":
 			ask_abandon()
 		"difficulty":
@@ -999,6 +1051,8 @@ func cursor_at(pos: Vector2) -> int:
 		var on_answer := pos.distance_to(Hud.CONFIRM_YES) < Hud.CONFIRM_RADIUS \
 			or pos.distance_to(Hud.CONFIRM_NO) < Hud.CONFIRM_RADIUS
 		return Cursors.CLICK if on_answer else Cursors.NORMAL
+	if inspecting:
+		return Cursors.CLICK
 	if drag != null or shop_drag_index >= 0:
 		return Cursors.HOLD
 	var target := _press_target(pos)
@@ -1104,11 +1158,21 @@ func _merge_feedback(recipient: OwnedCreature, previous_stars: int) -> void:
 ## merchant introduces it, the click gives no feedback at all (playtest, 21
 ## November 2026).
 func _right_press(pos: Vector2) -> void:
+	if inspecting:
+		return
 	if phase == Phase.PREP and ruleset.has(Ruleset.TRADE):
 		for i in Rules.SHOP_SIZE:
 			if Hud.offer_rect(i).has_point(pos):
-				Sfx.play("ui/click" if player.toggle_lock(i) else "ui/fail")
+				_toggle_offer_lock(i)
 				return
+
+
+func _toggle_offer_lock(index: int) -> void:
+	if player.toggle_lock(index):
+		hud.animate_lock(index)
+		Sfx.play("ui/click")
+	else:
+		Sfx.play("ui/fail")
 
 
 ## Left click / tap on a living creature during combat casts the shapeshift.
@@ -1151,27 +1215,35 @@ func _process(dt: float) -> void:
 	reroll_sense_time = reroll_sense_time + dt if reroll_sensible() else 0.0
 	# Viewport coordinates, like the clicks' event positions.
 	Cursors.show(cursor_at(get_viewport().get_mouse_position()))
-	var mouse := get_global_mouse_position()
-	hover_info = {}
-	if abandon_asked:
-		mouse = Vector2(-1000, -1000) # nothing under the confirmation is hovered
+	if inspecting and (phase != inspection_phase or not inspection_available() or abandon_asked):
+		close_inspection()
+	if inspecting:
+		hover_info = inspection_info
+	elif touch_input or abandon_asked:
+		hover_info = {}
+	else:
+		hover_info = _hover_at(get_global_mouse_position())
+	if battle:
+		for unit in battle.units:
+			unit.hovered = hover_info.get("unit") == unit
+
+
+func _hover_at(mouse: Vector2) -> Dictionary:
+	var info := {}
 	match phase:
 		Phase.COMBAT, Phase.RESOLVE:
 			var u: Unit = battle.unit_at(Rules.screen_to_board(mouse)) if battle else null
-			if battle:
-				for other in battle.units:
-					other.hovered = other == u
 			if u != null:
-				hover_info = {"form": u.form_id, "team": u.team, "unit": u, "pos": mouse}
+				info = {"form": u.form_id, "team": u.team, "unit": u, "pos": mouse}
 			else:
 				# The docked bench stays readable during the fight.
 				var benched := player.at_slot(_reserve_slot_at(mouse))
 				if benched != null:
-					hover_info = {"form": benched.form_id, "team": 0, "owned": benched, "pos": mouse}
+					info = {"form": benched.form_id, "team": 0, "owned": benched, "pos": mouse}
 		Phase.PREP:
 			var c := _owned_at(mouse)
 			if c != null:
-				hover_info = {"form": c.form_id, "team": 0, "owned": c, "pos": mouse}
+				info = {"form": c.form_id, "team": 0, "owned": c, "pos": mouse}
 			else:
 				var e: OwnedCreature = null
 				for candidate in enemy.fielded():
@@ -1179,17 +1251,18 @@ func _process(dt: float) -> void:
 						e = candidate
 						break
 				if e != null:
-					hover_info = {"form": e.form_id, "team": 1, "owned": e, "pos": mouse}
+					info = {"form": e.form_id, "team": 1, "owned": e, "pos": mouse}
 				else:
 					for i in Rules.SHOP_SIZE:
 						if Hud.offer_rect(i).has_point(mouse) and player.offers[i] != "":
-							hover_info = {"form": player.offers[i], "team": 0, "pos": mouse}
+							info = {"form": player.offers[i], "team": 0, "pos": mouse}
 		Phase.PACK:
 			for i in offered_packs.size():
 				var forms: Array = pack_at(i).forms
 				for j in forms.size():
 					if Hud.pack_token_pos(i, j, forms.size()).distance_to(mouse) < Hud.pack_token_radius(forms.size()):
-						hover_info = {"form": forms[j], "team": 0, "pos": mouse}
+						info = {"form": forms[j], "team": 0, "pos": mouse}
+	return info
 
 
 ## Forest lesson cue: the creature the player is invited to shapeshift (an ally

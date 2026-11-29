@@ -35,6 +35,11 @@ const END_BUTTON_RADIUS := 46.0 # the game-over screen's map and retry medallion
 # Esc) pauses the duel under a confirmation with a check and a cross.
 const ABANDON_POS := Vector2(48, 42)
 const ABANDON_RADIUS := 24.0
+const INSPECT_POS := Vector2(110, 42)
+const INSPECT_RADIUS := 26.0
+const LOCK_ANIMATION_TIME := 0.24
+var lock_animations := {}
+
 const ABANDON_HOVER_SCALE := 1.08
 const CONFIRM_MEDALLION := Vector2(640, 300)
 const CONFIRM_YES := Vector2(570, 420)
@@ -181,6 +186,10 @@ func _process(dt: float) -> void:
 	advance_loss_rewards(dt)
 	advance_harvest(dt)
 	advance_offer_flips(dt)
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in lock_animations.keys():
+		if now - float(lock_animations[i]) >= LOCK_ANIMATION_TIME:
+			lock_animations.erase(i)
 	advance_round_frieze(dt)
 	if game.phase == game.Phase.OVER:
 		victory.advance(dt)
@@ -478,6 +487,15 @@ static func layout_screen(rules: Ruleset) -> void:
 
 # --- Geometry used for hit tests -------------------------------------------------
 
+static func offer_lock_rect(i: int) -> Rect2:
+	var r := offer_rect(i)
+	return Rect2(Vector2(r.end.x - 56, r.position.y + 10), Vector2(52, 56))
+
+
+func animate_lock(i: int) -> void:
+	lock_animations[i] = Time.get_ticks_msec() / 1000.0
+
+
 static func offer_rect(i: int) -> Rect2:
 	return Rect2(shop_rect().position + Vector2(0, i * OFFER_STEP), OFFER_SIZE)
 
@@ -650,7 +668,7 @@ func _shop_key() -> Array:
 		key.append(Time.get_ticks_msec()) # the glint crosses the fight button
 	else:
 		key.append(-1)
-	if not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0:
+	if not lock_animations.is_empty() or not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0:
 		key.append(Time.get_ticks_msec()) # offers turn over, or the glint crosses the reroll button
 	return key
 
@@ -690,6 +708,7 @@ func _draw_layer(layer_name: String, layer: CanvasItem) -> void:
 			if not game.hover_info.is_empty() and game.drag == null and game.phase != game.Phase.RESOLVE:
 				_draw_hover_card(game.hover_info)
 			_draw_upgrade_tooltip()
+			_draw_inspect_button()
 			_draw_loss_rewards()
 			_draw_harvest()
 			_draw_enemy_preparation()
@@ -1011,6 +1030,25 @@ func _draw_harvest() -> void:
 				Icons.star(_ci, dest + Vector2.from_angle(a) * (16 + k * 24), 4.5 * (1.0 - k), Color(1, 0.9, 0.35, 1.0 - k))
 
 
+## Vector magnifier, with a breathing gold ring while inspection is active.
+func _draw_inspect_button() -> void:
+	if not game.inspection_available() or game.abandon_asked:
+		return
+	var active: bool = game.inspecting
+	var hot := INSPECT_POS.distance_to(get_global_mouse_position()) < INSPECT_RADIUS
+	var r := INSPECT_RADIUS * (1.05 if active or hot else 1.0)
+	Shapes.circle(_ci, INSPECT_POS + Vector2(0, 3), r, Color(0.04, 0.03, 0.06, 0.7))
+	Shapes.circle(_ci, INSPECT_POS, r, Color(0.28, 0.18, 0.38) if active else Color(0.14, 0.1, 0.19))
+	Shapes.arc(_ci, INSPECT_POS, r - 1, 0, TAU, 40, Icons.GOLD, 2.0, true)
+	var lens := INSPECT_POS + Vector2(-4, -4)
+	Shapes.arc(_ci, lens, 9, 0, TAU, 24, Icons.GOLD, 3.0, true)
+	Shapes.line(_ci, lens + Vector2(7, 7), lens + Vector2(18, 18), Icons.GOLD, 5.0)
+	Shapes.line(_ci, lens + Vector2(-4, -3), lens + Vector2(-1, -6), Color(0.85, 0.77, 1.0), 2.0)
+	if active:
+		var pulse := 0.45 + 0.2 * sin(Time.get_ticks_msec() / 240.0)
+		Shapes.arc(_ci, INSPECT_POS, r + 5, 0, TAU, 40, Color(Icons.GOLD, pulse), 2.0, true)
+
+
 ## The way back to the map in a replayed duel, then, once asked, the paused
 ## duel under a dimmed screen with the island medallion, a check (back to the
 ## map) and a cross (resume).
@@ -1187,6 +1225,16 @@ func _draw_shop() -> void:
 		_draw_offer(r, id, hovered)
 		if game.player.locked[i]:
 			_ci.draw_rect(r.grow(-2), Icons.GOLD, false, 3.0)
+		if trading and game.phase == game.Phase.PREP and not selling:
+			var button := offer_lock_rect(i)
+			var locked: bool = game.player.locked[i]
+			var age := (Time.get_ticks_msec() / 1000.0 - float(lock_animations.get(i, -100.0))) / LOCK_ANIMATION_TIME
+			var k := clampf(age, 0.0, 1.0)
+			var opening := (1.0 - k if locked else k) if age < 1.0 else (0.0 if locked else 1.0)
+			var bump := sin(k * PI) * 0.16
+			_panel(button, Color(0.28, 0.19, 0.1) if locked else Color(0.15, 0.12, 0.18))
+			Icons.padlock(_ci, button.get_center(), opening, 1.2 + bump)
+		elif game.player.locked[i]:
 			Icons.padlock(_ci, r.position + Vector2(266, 19))
 	if not trading:
 		return # no reroll and no selling before the journey introduces trading
@@ -1383,9 +1431,16 @@ func _draw_scroll_rod(y: float) -> void:
 
 ## Wand upgrade row under the mouse, or -1. Only on the settled, unrolled scroll.
 func hovered_upgrade() -> int:
+	if game.inspecting:
+		return game.inspection_upgrade
+	if game.touch_input:
+		return -1
+	return upgrade_at(get_global_mouse_position())
+
+
+func upgrade_at(mouse: Vector2) -> int:
 	if game.phase != game.Phase.PREP or game.drag != null or game.shop_out > 0.0 or game.scroll_open < 1.0:
 		return -1
-	var mouse := get_global_mouse_position()
 	for i in Rules.WAND_UPGRADES.size():
 		if game.ruleset.allows_upgrade(Rules.WAND_UPGRADES[i]) and upgrade_rect(i, game.ruleset).has_point(mouse):
 			return i

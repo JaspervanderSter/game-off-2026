@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_shop_and_merges()
 	_test_starting_packs()
 	_test_preparation_input()
+	_test_touch_inspection_and_locks()
 	_test_loss_gold()
 	_test_peasant_harvest()
 	_test_fight_layout_animation()
@@ -742,6 +743,73 @@ func _test_preparation_input() -> void:
 	check(recipient.stars == 1 and recipient.merge_copies == 1 and state.benched().size() == 1,
 		"third UI drop promotes the chosen recipient")
 	game.free()
+
+
+func _test_touch_inspection_and_locks() -> void:
+	var game = load("res://main.tscn").instantiate()
+	add_child(game)
+	game.choose_difficulty(Difficulty.APPRENTICE)
+	game.choose_pack(0)
+	game.shop_out = 0.0
+	game.scroll_open = 1.0
+	game.player.gold = 20
+	game.player.offers.assign(["peasant", "archer", "cleric"])
+	var lock_pos := Hud.offer_lock_rect(1).get_center()
+	var gold: int = game.player.gold
+	var bench_count: int = game.player.benched().size()
+	Sfx._last_played.erase("ui/click")
+	game._left_press(lock_pos)
+	game._left_release(lock_pos)
+	check(game.player.locked[1] and game.drag == null and game.shop_drag_index == -1
+		and game.player.gold == gold and game.player.benched().size() == bench_count,
+		"touch lock toggles without buying or starting a drag")
+	check(game.hud.lock_animations.has(1) and Sfx._last_played.has("ui/click"),
+		"touch lock gives animation and sound feedback")
+	game._left_press(lock_pos)
+	check(not game.player.locked[1], "touch lock also unlocks")
+	game._left_press(Hud.INSPECT_POS)
+	game._left_press(Hud.offer_rect(0).get_center())
+	game._left_release(Hud.offer_rect(0).get_center())
+	game._process(0.0)
+	check(game.inspecting and game.hover_info.get("form") == "peasant"
+		and game.player.gold == gold and game.drag == null,
+		"inspection pins an offer's information without buying")
+	game._process(0.0)
+	check(game.hover_info.get("form") == "peasant", "inspection survives finger release and subsequent frames")
+	var upgrade := -1
+	for i in Rules.WAND_UPGRADES.size():
+		if game.ruleset.allows_upgrade(Rules.WAND_UPGRADES[i]):
+			upgrade = i
+			break
+	check(upgrade >= 0, "inspection test has an available wand upgrade")
+	if upgrade >= 0:
+		var levels: Dictionary = game.player.upgrades.duplicate()
+		game._left_press(Hud.upgrade_rect(upgrade, game.ruleset).get_center())
+		check(game.hud.hovered_upgrade() == upgrade and game.player.upgrades == levels
+			and game.player.gold == gold, "inspection pins the animated upgrade without purchasing")
+	game._left_press(Vector2(4, 4))
+	check(not game.inspecting and game.inspection_info.is_empty() and game.inspection_upgrade == -1,
+		"empty-space tap exits inspection and clears its selection")
+	game._left_press(Hud.INSPECT_POS)
+	game._left_press(Hud.INSPECT_POS)
+	check(not game.inspecting, "magnifier toggles inspection off")
+	game.enemy_preparing = false
+	game.enemy_moves.clear()
+	game.enemy_action.clear()
+	if game.enemy.field_count() == 0:
+		game.enemy.add_creature("peasant")
+	game.start_combat()
+	var ally: Unit = game.battle.living(0)[0]
+	game.battle.spells[0].charges = 2
+	game._left_press(Hud.INSPECT_POS)
+	game._left_press(Rules.board_to_screen(ally.position))
+	check(game.inspection_info.get("unit") == ally and game.battle.casts[0] == 0,
+		"combat inspection shows the creature without casting")
+	game.phase = game.Phase.RESOLVE
+	game._process(0.0)
+	check(not game.inspecting, "phase change clears combat inspection")
+	game.free()
+
 
 
 func _test_peasant_harvest() -> void:
