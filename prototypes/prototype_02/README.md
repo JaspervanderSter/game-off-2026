@@ -44,7 +44,7 @@ shell with its sources. Ordinary Web exports need no additional step. See
 | Buy a creature | Click and release a shop card for the bench, or drag it directly to a board cell / reserve slot |
 | Reroll shop | Click the circular-arrow button below the offers, inside the stall (1 gold) |
 | Buy a wand upgrade | Click a row of the purple scroll below the stall; its coins show the next level's price, a green check marks a maxed upgrade. Hover a row for an animated before / after card |
-| Lock / unlock an offer | Right-click its shop card; a gold padlock marks a lock |
+| Lock / unlock an offer | Right-click its shop card or click its padlock; a closed gold padlock marks a lock, an open pale one a free offer |
 | Place / move / swap | Drag between your half of the board (bottom) and the reserve slots |
 | Combine / merge | Drag onto an identical creature of the same star rank; gold highlights show compatible targets |
 | Sell | Drag a creature onto the creature stall (refund = price) |
@@ -322,6 +322,13 @@ All confirmed rules and delegated defaults of the design note, notably:
 - Reroll costs 1 gold and replaces all unlocked offers, including sold slots.
   Right-click toggles an offer lock, retained across rerolls and round refreshes;
   buying clears that slot's lock. All-locked rerolls consume nothing.
+- The lock button shows a real padlock seen from the front (`Padlock`,
+  `scripts/ui/padlock.gd`): its shackle's long right leg stays in the body and
+  its short left leg springs out, leaving a clear gap. Unlocking: a thumb press
+  squashes the body, the shackle springs straight up with a small bounce and the
+  lock fades from gold to a dull, pale brass. Locking: the shackle is pushed in,
+  the body squashes with a click of sparks and the lock is gold again (0.3 s
+  each). Both are baked frame by frame (see "Baked padlock" below).
 - A reroll turns each replaced offer over on a horizontal axis (old offer, plain
   wooden back, new offer, left to right, 0.5 s each); a locked offer stays
   still. A new round's offers are already on the stall as it slides in.
@@ -1305,6 +1312,13 @@ this pass does not claim to eliminate all per-frame UI work.
   `Shapes.build_image()`; after changing a shape, run
   `godot --headless --path . --script res://tools/make_shapes_atlas.gd`. The tests
   fail while the file and the code differ.
+- **Baked padlock.** The lock buttons' padlock animations are 38 frames baked
+  into `ui/padlock_frames.png` (mipmaps) by `Padlock.build_image()`; the HUD shows
+  them on one `Sprite2D` per button and only switches its region, so locking or
+  unlocking redraws the shop layer once (for the button's colour), not on every
+  frame of the animation. After changing the padlock, run
+  `godot --headless --path . --script res://tools/make_padlock_frames.gd`; the
+  tests fail while the file and the code differ.
 - **Static and slow-changing layers redraw only on change.** The table background
   is drawn once; the board terrain sits in a child layer drawn once; the tokens and
   bench (`BoardView`), the side panels and the shop column (`Hud` layers) redraw

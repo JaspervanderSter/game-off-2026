@@ -41,7 +41,10 @@ const ABANDON_POS := Vector2(48, 42)
 const ABANDON_RADIUS := 24.0
 const INSPECT_POS := Vector2(110, 42)
 const INSPECT_RADIUS := 26.0
-const LOCK_ANIMATION_TIME := 0.24
+## Lock buttons: baked padlock frames on sprites (Padlock), so locking and
+## unlocking switch a sprite frame without redrawing the shop.
+const LOCK_ANIMATION_TIME := Padlock.STEPS / Padlock.FPS
+var _lock_sprites: Array[Sprite2D] = []
 var lock_animations := {}
 
 const ABANDON_HOVER_SCALE := 1.08
@@ -184,6 +187,7 @@ func _ready() -> void:
 		add_child(layer)
 		_layers[layer_name] = {"node": layer, "key": null}
 	game.spotlight.prepare_mask(_layers.spotlight_mask.node)
+	_make_lock_sprites()
 	# The merge lesson's translucent copy needs its own alpha (modulate).
 	_merge_ghost = Node2D.new()
 	_merge_ghost.name = "MergeGhost"
@@ -213,6 +217,7 @@ func _process(dt: float) -> void:
 	else:
 		choice_phase = -1
 	_refresh_layers()
+	_update_lock_sprites()
 	_merge_ghost.queue_redraw()
 
 
@@ -222,6 +227,7 @@ func _process(dt: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_INTERNAL_PROCESS and not is_processing():
 		_refresh_layers()
+		_update_lock_sprites()
 
 
 func _advance_choice_hover(dt: float) -> void:
@@ -510,6 +516,49 @@ func animate_lock(i: int) -> void:
 	lock_animations[i] = Time.get_ticks_msec() / 1000.0
 
 
+## Whether offer i shows its lock button: while trading in the shop, unless a
+## creature is being dragged in to sell, or the offer is empty or turning over.
+func lock_button_shown(i: int) -> bool:
+	return game.ruleset.has(Ruleset.TRADE) and game.ruleset.has(Ruleset.SHOP) and game.phase == game.Phase.PREP \
+		and not (game.drag != null and game.shop_drag_index < 0) and smoothstep(0.0, 1.0, float(game.shop_out)) < 1.0 \
+		and i < game.player.offers.size() and game.player.offers[i] != "" and _offer_flip(i).is_empty()
+
+
+## One sprite per lock button, above the shop layer that draws the buttons.
+func _make_lock_sprites() -> void:
+	for i in Rules.SHOP_SIZE:
+		var sprite := Sprite2D.new()
+		sprite.name = "Padlock%d" % i
+		sprite.texture = Padlock.texture()
+		sprite.region_enabled = true
+		sprite.offset = Vector2(Padlock.SIZE) * 0.5 - Padlock.ORIGIN
+		sprite.scale = Vector2.ONE * Padlock.BUTTON_SCALE / Padlock.PX
+		sprite.visible = false
+		_layers.shop.node.add_child(sprite)
+		_lock_sprites.append(sprite)
+
+
+## Shows each lock button's padlock frame. Only the sprites' frame, position
+## and visibility change: the shop layer is not redrawn.
+func _update_lock_sprites() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var slide := Vector2(SHOP_SLIDE * smoothstep(0.0, 1.0, float(game.shop_out)), 2)
+	for i in _lock_sprites.size():
+		var sprite := _lock_sprites[i]
+		var shown := lock_button_shown(i)
+		if sprite.visible != shown:
+			sprite.visible = shown
+		if not shown:
+			continue
+		var at := offer_lock_rect(i).get_center() + slide
+		if sprite.position != at:
+			sprite.position = at
+		var age := now - float(lock_animations.get(i, -100.0))
+		var region := Padlock.region(Padlock.frame(game.player.locked[i], age))
+		if sprite.region_rect != region:
+			sprite.region_rect = region
+
+
 static func offer_rect(i: int) -> Rect2:
 	return Rect2(shop_rect().position + Vector2(0, i * OFFER_STEP), OFFER_SIZE)
 
@@ -686,7 +735,7 @@ func _shop_key() -> Array:
 		key.append(Time.get_ticks_msec()) # the glint crosses the fight button
 	else:
 		key.append(-1)
-	if not lock_animations.is_empty() or not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0:
+	if not offer_flips.is_empty() or reroll_glint(game.reroll_sense_time) >= 0.0:
 		key.append(Time.get_ticks_msec()) # offers turn over, or the glint crosses the reroll button
 	return key
 
@@ -1305,17 +1354,11 @@ func _draw_shop() -> void:
 		_draw_offer(r, id, hovered)
 		if game.player.locked[i]:
 			_ci.draw_rect(r.grow(-2), Icons.GOLD, false, 3.0)
-		if trading and game.phase == game.Phase.PREP and not selling:
-			var button := offer_lock_rect(i)
-			var locked: bool = game.player.locked[i]
-			var age := (Time.get_ticks_msec() / 1000.0 - float(lock_animations.get(i, -100.0))) / LOCK_ANIMATION_TIME
-			var k := clampf(age, 0.0, 1.0)
-			var opening := (1.0 - k if locked else k) if age < 1.0 else (0.0 if locked else 1.0)
-			var bump := sin(k * PI) * 0.16
-			_panel(button, Color(0.28, 0.19, 0.1) if locked else Color(0.15, 0.12, 0.18))
-			Icons.padlock(_ci, button.get_center(), opening, 1.2 + bump)
+		if lock_button_shown(i):
+			_panel(offer_lock_rect(i), Color(0.28, 0.19, 0.1) if game.player.locked[i] else Color(0.15, 0.12, 0.18))
 		elif game.player.locked[i]:
-			Icons.padlock(_ci, r.position + Vector2(266, 19))
+			var mark := r.position + Vector2(266, 19) - Padlock.ORIGIN / Padlock.PX
+			_ci.draw_texture_rect_region(Padlock.texture(), Rect2(mark, Vector2(Padlock.SIZE) / Padlock.PX), Padlock.region(Padlock.frame(true, INF)))
 	if not trading:
 		return # no reroll and no selling before the journey introduces trading
 	var reroll_ok: bool = game.player.can_reroll()

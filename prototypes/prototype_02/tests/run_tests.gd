@@ -20,6 +20,7 @@ func _ready() -> void:
 	_test_art_style()
 	_test_restored_sounds()
 	_test_shape_atlas()
+	_test_padlock_frames()
 	_test_terrain()
 	_test_network()
 	_test_charges()
@@ -107,6 +108,30 @@ func _test_shape_atlas() -> void:
 	for i in range(3, a.size(), 4):
 		worst = maxi(worst, absi(a[i] - b[i]))
 	check(worst <= 1, "shape atlas file matches Shapes.build_image (max alpha difference %d)" % worst)
+
+
+## The baked padlock frames match Padlock.build_image (run
+## tools/make_padlock_frames.gd after changing the padlock).
+func _test_padlock_frames() -> void:
+	var texture: Texture2D = load(Padlock.FRAMES_FILE)
+	check(texture != null and texture.get_image().has_mipmaps(), "padlock frames load, with mipmaps")
+	if texture == null:
+		return
+	var saved: Image = texture.get_image().duplicate()
+	saved.clear_mipmaps()
+	saved.convert(Image.FORMAT_RGBA8)
+	var drawn := Padlock.build_image()
+	var worst := 0
+	if saved.get_size() == drawn.get_size():
+		var a := saved.get_data()
+		var b := drawn.get_data()
+		for i in range(0, a.size(), 4): # the import recolours fully clear pixels
+			worst = maxi(worst, absi(a[i + 3] - b[i + 3]))
+			if b[i + 3] >= 16:
+				for c in 3:
+					worst = maxi(worst, absi(a[i + c] - b[i + c]))
+	check(saved.get_size() == drawn.get_size() and worst <= 2,
+		"padlock frames file matches Padlock.build_image (max difference %d)" % worst)
 
 
 ## Every environment's tiles load as cell-sized images and compose a board in
@@ -767,6 +792,14 @@ func _test_touch_inspection_and_locks() -> void:
 		"touch lock toggles without buying or starting a drag")
 	check(game.hud.lock_animations.has(1) and Sfx._last_played.has("ui/click"),
 		"touch lock gives animation and sound feedback")
+	var shop_key: Variant = game.hud._layer_key("shop")
+	var sprite: Sprite2D = game.hud._lock_sprites[1]
+	game.hud._update_lock_sprites()
+	var first_frame := sprite.region_rect
+	game.hud.lock_animations[1] -= 0.15 # the animation, 0.15 s later
+	game.hud._update_lock_sprites()
+	check(sprite.visible and sprite.region_rect != first_frame and game.hud._layer_key("shop") == shop_key,
+		"the lock animation steps its baked sprite without redrawing the shop")
 	game._left_press(lock_pos)
 	check(not game.player.locked[1], "touch lock also unlocks")
 	game._left_press(Hud.INSPECT_POS)

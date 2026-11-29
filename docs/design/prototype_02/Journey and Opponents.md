@@ -492,6 +492,11 @@ proposals in the real merchant duel:
   offer flips to a plain wooden back (no icon), then to the new offer, left to
   right; a slot emptied by a purchase swings in from its back; a locked offer
   stays still, which also shows what the lock does.
+- **The lock button is a real padlock** (chosen 29 November 2026 from two
+  rounds of four proposals; the former shackle swung on a hinge, which no
+  padlock does): the short leg springs straight out of the body with a bounce
+  and the open lock turns a dull, pale brass, so an open lock reads at a glance;
+  pushing the shackle in clicks it shut, gold again.
 - **A new round's offers are already on the stall** as it slides in.
 
 Implementation choices: the glint starts 0.5 s after a reroll starts making
