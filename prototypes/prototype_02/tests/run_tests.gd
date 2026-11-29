@@ -777,6 +777,7 @@ func _test_touch_inspection_and_locks() -> void:
 		"inspection pins an offer's information without buying")
 	game._process(0.0)
 	check(game.hover_info.get("form") == "peasant", "inspection survives finger release and subsequent frames")
+	check(game.hover_info.get("pos") == Hud.offer_rect(0).get_center(), "inspection opens its card where the tap landed")
 	var upgrade := -1
 	for i in Rules.WAND_UPGRADES.size():
 		if game.ruleset.allows_upgrade(Rules.WAND_UPGRADES[i]):
@@ -867,27 +868,32 @@ func _test_fight_layout_animation() -> void:
 	game._advance_ui(0.1)
 	check(game.shop_out > 0.0 and game.shop_out < 1.0, "shop slides in over several frames")
 	game._advance_ui(1.0)
-	check(game.shop_out == 0.0 and game.bench_dock == 0.0, "shop and bench rest in place while shopping")
+	check(game.shop_out == 0.0 and game.bench_out == 0.0, "shop and bench rest in place while shopping")
 	var full: Rect2 = game.bench_slot_rect(2)
-	check(full == Rules.reserve_slot_rect(2), "undocked bench matches the shopping layout")
+	check(full == Rules.reserve_slot_rect(2), "bench in place matches the shopping layout")
+	var bench_row := Rect2(Rules.RESERVE_POS, Vector2(Rules.CELL * Rules.RESERVE_CAP, Rules.CELL))
+	check(absf(bench_row.get_center().x - Rules.board_rect().get_center().x) < 0.5, "bench is centred under the board")
 	_finish_enemy_preparation(game)
 	game.start_combat()
 	game._advance_ui(0.1)
 	check(game.shop_out > 0.0 and game.shop_out < 1.0, "shop slides out instead of vanishing")
-	check(game.bench_dock > 0.0 and game.bench_dock < 1.0, "bench shrinks over several frames")
+	check(game.bench_out > 0.0 and game.bench_out < 1.0 and game.bench_slot_rect(2).position.y > full.position.y,
+		"bench sinks over several frames")
+	check(game.crystals_rise() == 0.0, "charge crystals wait for the bench to leave")
 	game._advance_ui(1.0)
-	var docked: Rect2 = game.bench_slot_rect(2)
-	check(game.shop_out == 1.0 and is_equal_approx(docked.size.x, Rules.CELL * 0.5)
-		and docked.end.y <= 720.0 and docked.position.y > Rules.board_rect().end.y,
-		"bench docks at half size at the bottom during the fight")
-	check(game._reserve_slot_at(docked.get_center()) == 2, "docked bench slots stay hoverable")
+	check(game.shop_out == 1.0 and game.bench_slot_rect(2).position.y >= 720.0 and game.crystals_rise() == 1.0,
+		"bench leaves the screen and the charge crystals take its place during the fight")
+	check(absf(Hud.charge_pos(1).x - Rules.board_rect().get_center().x) < 0.5
+		and Hud.charge_pos(0).y > Rules.board_rect().end.y + 30.0 and Hud.charge_pos(0).y < 700.0,
+		"charge crystals sit centred under the board")
+	check(game._reserve_slot_at(full.get_center()) == -1, "the sunk bench takes no clicks")
 	game.battle.ended.emit({"winner": -1, "survivors": 0})
 	game._advance_ui(1.0)
-	check(game.phase == game.Phase.RESOLVE and game.shop_out == 1.0 and game.bench_dock == 1.0,
+	check(game.phase == game.Phase.RESOLVE and game.shop_out == 1.0 and game.bench_out == 1.0,
 		"shop and bench stay away while the result shows")
 	game._finish_round()
 	game._advance_ui(0.1)
-	check(game.phase == game.Phase.PREP and game.shop_out < 1.0 and game.bench_dock < 1.0,
+	check(game.phase == game.Phase.PREP and game.shop_out < 1.0 and game.bench_out < 1.0,
 		"next round slides the shop and bench back")
 	game.free()
 
@@ -3637,6 +3643,12 @@ func _test_screen_layout() -> void:
 				var cell := Vector2i(x, y)
 				var screen := Rules.board_to_screen(Rules.cell_center(cell))
 				check(game_for_coordinates.board_cell(screen) == cell, "displayed cell %s receives its own drops" % cell)
+		if Ruleset.WAND in flags:
+			for i in Rules.MAX_CHARGES:
+				var crystal := Hud.charge_pos(i)
+				check(crystal.y - 30.0 > frame.end.y and crystal.y + 30.0 < 720.0
+					and absf(Hud.charge_pos(1).x - board.get_center().x) < 0.5,
+					"charge crystal %d fits centred between the board frame and the screen's bottom" % i)
 		if Ruleset.SHOP in flags:
 			check(not frame.intersects(Hud.stall_rect()), "shop stays clear of the board frame")
 			for i in Rules.RESERVE_CAP:

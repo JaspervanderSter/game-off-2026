@@ -287,9 +287,10 @@ All confirmed rules and delegated defaults of the design note, notably:
   and brightens its gold ring. Otherwise it is grey and still, with a turning arc
   while the opponent prepares.
 - When the fight begins, the shop column (stall, scroll) slides off the right
-  edge, the fight button drops below the bottom edge and the bench shrinks to half size and docks at the bottom of
-  the screen, where hovering it still shows the creature card. Both stay away
-  during the result and slide back when the next shop opens (0.45 s each way).
+  edge, the fight button drops below the bottom edge and the bench sinks off the
+  bottom of the screen; the charge crystals then rise into its place, in a row
+  centred under the board like the bench. All stay away during the result and
+  slide back when the next shop opens (0.45 s each way).
   The scroll then unrolls downward over 0.5 s, each upgrade row appearing as the
   bottom rod passes it, and rolls back up as the column leaves. In the journey
   it holds only the upgrades already introduced (`Hud.upgrade_rect(i, rules)`,

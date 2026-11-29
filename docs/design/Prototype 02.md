@@ -692,6 +692,19 @@ the engine with the game's assets, led to the title island:
   the town; the crown stacked on the druid hat; headwear depending on the
   island being played; a chooser between won headwear.
 
+### 29 November 2026 — inspection card and the strip under the board
+
+- The magnifier's inspection opened its card at a fixed place whatever was
+  tapped. It now opens where the tap or click lands, like a hover card.
+- The enlarged layout had moved the fight's charge crystals to the right of the
+  board, and the bench shrank and docked at the bottom. The user preferred the
+  crystals under the board. **Decided:** when the fight starts, the bench sinks
+  off the bottom of the screen and the crystals rise into its place; both the
+  bench and the crystals are centred on the board's width. The benched
+  creatures can no longer be inspected during the fight.
+- The druid's duel (wand without shop) keeps a strip under its board for the
+  crystals, so its board is slightly smaller than the hunter's.
+
 ## Playtest plan and completion criteria
 
 The expected audience includes jam players trying other participants' games, as

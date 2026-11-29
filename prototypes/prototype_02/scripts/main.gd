@@ -9,12 +9,13 @@ const RESOLVE_TIME := 2.4
 const ENEMY_ACTION_TIME := 0.55
 const ENEMY_MOVE_TIME := 0.42
 const SHOP_DRAG_DISTANCE := 8.0
-# Fight layout: the shop column slides off the right edge and the bench shrinks
-# and docks at the bottom of the screen, then both come back for the next shop.
+# Fight layout: the shop column slides off the right edge and the bench sinks
+# off the bottom, leaving its place under the board to the charge crystals;
+# all come back for the next shop.
 const UI_SLIDE_TIME := 0.45
 const SCROLL_UNROLL_TIME := 0.5
-const BENCH_DOCK_SCALE := 0.5
-const BENCH_DOCK_POS := Vector2(640 - Rules.CELL * Rules.RESERVE_CAP * BENCH_DOCK_SCALE * 0.5, 720 - Rules.CELL * BENCH_DOCK_SCALE - 8)
+## Share of bench_out the bench takes to leave; the crystals then rise.
+const BENCH_SINK_SHARE := 0.6
 
 var phase := Phase.DIFFICULTY
 var player: WizardState
@@ -85,7 +86,7 @@ var _shake_len := 0.0
 var _shake_mag := 0.0
 var shop_out := 1.0 # 0 = shop column on screen, 1 = slid off the right edge
 var scroll_open := 0.0 # 0 = wand upgrade scroll rolled up, 1 = fully unrolled
-var bench_dock := 0.0 # 0 = bench under the board, 1 = half size at the bottom
+var bench_out := 0.0 # 0 = bench under the board, 1 = sunk off the bottom (fight)
 
 var board_view: BoardView
 var fx: FxLayer
@@ -120,9 +121,6 @@ func _inspect_at(pos: Vector2) -> void:
 	inspection_info = {} if inspection_upgrade >= 0 else _hover_at(pos)
 	if inspection_upgrade < 0 and inspection_info.is_empty():
 		close_inspection()
-	elif not inspection_info.is_empty():
-		# A stable panel clear of the finger, large enough for the existing icons.
-		inspection_info.pos = Vector2(326, 514)
 
 
 func _ready() -> void:
@@ -771,30 +769,35 @@ func board_cell(screen_pos: Vector2) -> Vector2i:
 
 
 ## Moves the shop and bench toward their place for the current phase: the shop
-## is out except while shopping; the bench docks from the fight to the next shop.
+## is out except while shopping; the bench is out from the fight to the next shop.
 ## The wand scroll unrolls once the shop has slid in and rolls up as it leaves.
 func _advance_ui(dt: float) -> void:
 	var step := dt / UI_SLIDE_TIME
 	shop_out = move_toward(shop_out, 0.0 if phase == Phase.PREP else 1.0, step)
 	var unrolled := phase == Phase.PREP and shop_out <= 0.0
 	scroll_open = move_toward(scroll_open, 1.0 if unrolled else 0.0, dt / SCROLL_UNROLL_TIME)
-	var docked := phase == Phase.COMBAT or phase == Phase.RESOLVE or phase == Phase.OVER
-	bench_dock = move_toward(bench_dock, 1.0 if docked else 0.0, step)
+	var fighting := phase == Phase.COMBAT or phase == Phase.RESOLVE or phase == Phase.OVER
+	bench_out = move_toward(bench_out, 1.0 if fighting else 0.0, step)
 
 
-func bench_scale() -> float:
-	return lerpf(1.0, BENCH_DOCK_SCALE, smoothstep(0.0, 1.0, bench_dock))
+## How far the bench has sunk: 0 in place, 1 just below the screen's bottom edge.
+func bench_sink() -> float:
+	return smoothstep(0.0, BENCH_SINK_SHARE, bench_out)
 
 
-## On-screen bench slot, following the dock animation.
+## How far the charge crystals have risen into the bench's place once it left.
+func crystals_rise() -> float:
+	return smoothstep(1.0 - BENCH_SINK_SHARE, 1.0, bench_out)
+
+
+## On-screen bench slot, following the sink animation.
 func bench_slot_rect(slot: int) -> Rect2:
-	var s := bench_scale()
-	var top_left := Rules.RESERVE_POS.lerp(BENCH_DOCK_POS, smoothstep(0.0, 1.0, bench_dock))
-	return Rect2(top_left + Vector2(slot * Rules.CELL * s, 0), Vector2.ONE * Rules.CELL * s)
+	var drop := bench_sink() * (720.0 + 4.0 - Rules.RESERVE_POS.y)
+	return Rect2(Rules.RESERVE_POS + Vector2(slot * Rules.CELL, drop), Vector2.ONE * Rules.CELL)
 
 
 func _reserve_slot_at(pos: Vector2) -> int:
-	if not bench_visible():
+	if not bench_visible() or bench_sink() >= 1.0:
 		return -1
 	for s in Rules.RESERVE_CAP:
 		if bench_slot_rect(s).has_point(pos):
@@ -1248,11 +1251,6 @@ func _hover_at(mouse: Vector2) -> Dictionary:
 			var u: Unit = battle.unit_at(Rules.screen_to_board(mouse)) if battle else null
 			if u != null:
 				info = {"form": u.form_id, "team": u.team, "unit": u, "pos": mouse}
-			else:
-				# The docked bench stays readable during the fight.
-				var benched := player.at_slot(_reserve_slot_at(mouse))
-				if benched != null:
-					info = {"form": benched.form_id, "team": 0, "owned": benched, "pos": mouse}
 		Phase.PREP:
 			var c := _owned_at(mouse)
 			if c != null:

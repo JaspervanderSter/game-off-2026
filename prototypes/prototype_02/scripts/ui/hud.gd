@@ -480,11 +480,15 @@ static func layout_screen(rules: Ruleset) -> void:
 	var shop := rules.has(Ruleset.SHOP)
 	# Allocate only visible components. These two cases apply to every duel,
 	# including custom rulesets; no opponent or journey index enters the layout.
-	Rules.BOARD_ZOOM = (93.0 if shop else 106.0) / Rules.CELL
-	Rules.BOARD_POS = Vector2(190, 64) if shop else Vector2(216, 58)
+	# The strip under the board holds the bench while shopping and the charge
+	# crystals during the fight; without either, the board takes its height.
+	var strip := shop or rules.has(Ruleset.WAND)
+	Rules.BOARD_ZOOM = (93.0 if shop else 95.0 if strip else 106.0) / Rules.CELL
+	var width := Rules.BOARD_SIZE.x * Rules.BOARD_ZOOM
+	Rules.BOARD_POS = Vector2(190, 64) if shop else Vector2(640 - width * 0.5, 58)
 	var x := 68.0 if shop else 95.0
 	medallion_centers = [Vector2(x, 480), Vector2(x, 190)]
-	Rules.RESERVE_POS = Vector2(Rules.BOARD_POS.x + 70, 646)
+	Rules.RESERVE_POS = Vector2(Rules.board_rect().get_center().x - Rules.CELL * Rules.RESERVE_CAP * 0.5, 646)
 	# There is insufficient height for a full-size button below the enlarged
 	# board. Use the space below the shop, clear even of the board's frame.
 	Rules.FIGHT_CENTER = Vector2(1112, 660) if shop else Vector2(Rules.board_rect().end.x + 72, 660)
@@ -611,8 +615,12 @@ static func pack_token_radius(n: int) -> float:
 	return 24.0 if n <= 3 else 19.0
 
 
+## Centre of the player's large charge crystal i during the fight: in a row
+## centred under the board, in the strip the bench leaves (see layout_screen).
 static func charge_pos(i: int) -> Vector2:
-	return Vector2(Rules.board_rect().end.x + 80, 330 + (i - 1) * 64)
+	var board := Rules.board_rect()
+	var frame_end := board.end.y + 10.0 * Rules.BOARD_ZOOM
+	return Vector2(board.get_center().x + (i - 1) * 64, (frame_end + 720.0) * 0.5)
 
 
 # --- Drawing ------------------------------------------------------------------------
@@ -1616,11 +1624,12 @@ func _draw_combat_hud() -> void:
 		if not b.finished:
 			_draw_frenzy(b, bar, timer_color)
 	_ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x * left, bar.size.y)), timer_color)
-	# Large player charges under the board.
+	# Large player charges under the board, rising there once the bench sank.
 	var spell: ShiftSpell = b.spells[0]
+	var rise: Vector2 = Vector2(0, (1.0 - game.crystals_rise()) * 90.0)
 	for i in (Rules.MAX_CHARGES if game.player.can_cast() else 0):
 		var prog: float = spell.progress() if i == spell.charges else 0.0
-		Icons.charge_crystal(_ci, charge_pos(i), 24, spell.charges > i, prog)
+		Icons.charge_crystal(_ci, charge_pos(i) + rise, 24, spell.charges > i, prog)
 
 
 func _draw_frenzy(b: Battle, bar: Rect2, color: Color) -> void:

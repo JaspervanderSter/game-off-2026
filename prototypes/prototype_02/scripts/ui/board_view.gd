@@ -88,7 +88,7 @@ func _gems_animating() -> bool:
 
 ## Everything the tokens, reserve, drag highlights and capacity gems depend on.
 func _redraw_key() -> Array:
-	var key := [game.phase, game.bench_dock, position, game.drag, game.shop_drag_index, game.shop_drag_active,
+	var key := [game.phase, game.bench_out, position, game.drag, game.shop_drag_index, game.shop_drag_active,
 		game.hover_info.get("owned"), game.player.gold, game.bench_visible(), snappedf(game.field_full_flash, 0.03)]
 	if _gems_animating():
 		key.append(_clock)
@@ -148,11 +148,11 @@ func _draw_drop_cell() -> void:
 
 
 func _draw_reserve() -> void:
-	if not game.bench_visible():
+	if not game.bench_visible() or game.bench_sink() >= 1.0:
 		return
-	# Each slot is drawn at full size around its centre, then scaled with the
-	# dock animation; the bench does not shake with the board.
-	var scale_k: float = game.bench_scale() / Rules.BOARD_ZOOM
+	# Each slot is drawn around its centre at screen size, undoing the board's
+	# zoom, following the sink animation; the bench does not shake with the board.
+	var scale_k: float = 1.0 / Rules.BOARD_ZOOM
 	var r := Rect2(Vector2.ONE * -CELL * 0.5, Vector2.ONE * CELL)
 	for s in Rules.RESERVE_CAP:
 		var centre: Vector2 = (game.bench_slot_rect(s).get_center() - position) / Rules.BOARD_ZOOM
