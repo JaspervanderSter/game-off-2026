@@ -11,7 +11,7 @@ tab and Music tab open the same project-configured audio root directly.
 There is no audio-mode or workspace selector. An optional `tuning_fork.json`
 at the selected project root sets `audio_root` to a relative subfolder;
 without it, `sfx/` and `music/` are read directly from the selected folder.
-Sibling audio folders are never discovered. Shapeshifters Duel configures
+Sibling audio folders are never discovered. Shapeshifter Duel configures
 its editable audio root separately from its original game audio.
 
 - **Starts on the project window**, never on a game by itself: the user

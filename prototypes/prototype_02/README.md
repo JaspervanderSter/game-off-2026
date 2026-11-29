@@ -1,4 +1,9 @@
-# Prototype 02 — Shapeshifters Duel
+# Prototype 02 — Shapeshifter Duel
+
+The public title is **Shapeshifter Duel**. Existing export paths, package ID and
+signing files retain their legacy spelling. Desktop saves from the former
+project title are copied once to the new user-data folder without replacing
+existing progress or preferences.
 
 Godot 4.7 project built from scratch from the design notes
 ([Prototype 02](../../docs/design/Prototype%2002.md) and the shared notes in
@@ -103,7 +108,7 @@ frieze slides one step left.
 The game opens on a title island left of the forest, in the world map's own
 space (`scripts/ui/title_screen.gd`, `TitleScreen`, a child of the map's
 world). DUEL stands on it in earth letters with grass on every ledge and
-SHAPESHIFTERS is carved in gold in its cliff, letters built from chamfered
+SHAPESHIFTER is carved in gold in its cliff, letters built from chamfered
 flat pieces (`TitleScreen.glyph_pieces`). The island bursts out of the clouds
 on the title jingle (`ui/title`, rendered by `tools/make_title_jingle.gd`),
 lands at 0.45 s with a jolt, then keeps moving: it floats, rocks drift, birds

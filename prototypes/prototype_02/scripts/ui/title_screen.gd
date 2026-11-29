@@ -2,7 +2,7 @@ class_name TitleScreen
 extends Node2D
 ## The title island (playtest decision, 22 November 2026): the game opens on a
 ## floating island left of the forest, in the world map's own space. DUEL
-## stands on it in earth letters with grass on every ledge, SHAPESHIFTERS is
+## stands on it in earth letters with grass on every ledge, SHAPESHIFTER is
 ## carved in gold in its cliff. It bursts out of the clouds in about half a
 ## second on the title jingle (ui/title), lands with a jolt, then keeps
 ## living: it floats, rocks drift under it, birds circle, smoke rises from the
@@ -17,7 +17,7 @@ extends Node2D
 ## FRAME_ANCHOR; world_map.gd places this node in the map's coordinates.
 ## Design: docs/design/Prototype 02.md, "Sky, sound and entry point".
 
-const LINE1 := "SHAPESHIFTERS"
+const LINE1 := "SHAPESHIFTER"
 const LINE2 := "DUEL"
 const FRAME_ANCHOR := Vector2(640, 400)
 ## The cottage door, where the journey's footsteps start, and the island's
@@ -258,7 +258,7 @@ func _paint_body(canvas: Node2D) -> void:
 		Vector2(r + 6, top + 2), Vector2(r - 4, top + 9), Vector2(l + 4, top + 9)]), GRASS.darkened(0.14))
 	_canvas.draw_colored_polygon(PackedVector2Array([Vector2(l + 4, top - 3), Vector2(l + 10, top - 8), Vector2(r - 10, top - 8),
 		Vector2(r - 4, top - 3)]), GRASS)
-	# SHAPESHIFTERS carved in gold in the cliff.
+	# SHAPESHIFTER carved in gold in the cliff.
 	var xs1 := letter_centers(LINE1, 640, LINE1_UNIT, 1.0)
 	for k in LINE1.length():
 		var at := Vector2(xs1[k], top + 58.0)

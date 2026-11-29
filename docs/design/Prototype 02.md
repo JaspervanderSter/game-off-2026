@@ -205,7 +205,7 @@ The menu and map have **no music**. Music belongs to duel scenes, starting with
 pack selection and preparation, with the existing combat and resolution
 transitions. **Revised 22 November 2026: the game opens on a title island,
 left of the forest in the world map's own space.** DUEL stands on it in earth
-letters with grass on every ledge, SHAPESHIFTERS is carved in gold in its
+letters with grass on every ledge, SHAPESHIFTER is carved in gold in its
 cliff, with firs, a cottage and a creature on the D that changes shape every
 few seconds along its chain of most likely outcomes. The island bursts out of
 the clouds in about half a second on the title jingle (`ui/title`), lands with

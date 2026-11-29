@@ -48,7 +48,7 @@ A procedural system can keep its original implementation and expose a complete
 baked recording as an alternative, with a game-owned selector deciding which
 source plays. A reference should document its duration and synchronization
 origin. Baking is specific to the generator and happens outside Tuning Fork.
-Shapeshifters Duel's Windows workspace supplies a full 160-second day/night
+Shapeshifter Duel's Windows workspace supplies a full 160-second day/night
 ambience. Windows Default keeps the original audio. Web always plays the packed designer workspace with the same track settings as Windows Custom.
 
 Music files and settings of an active Windows workspace reload on game focus.

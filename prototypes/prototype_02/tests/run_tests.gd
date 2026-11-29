@@ -19,6 +19,7 @@ func _ready() -> void:
 	ArtStyle.reload()
 	# Audio mode checks must never read or overwrite the player's preference.
 	preload("res://scripts/audio/alternate_audio.gd").save_path = "user://audio_mode_test_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_test_title_and_legacy_saves()
 	_test_art_style()
 	_test_restored_sounds()
 	_test_shape_atlas()
@@ -88,6 +89,39 @@ func check(cond: bool, label: String) -> void:
 	if not cond:
 		_failures += 1
 		printerr("FAIL: " + label)
+
+
+func _test_title_and_legacy_saves() -> void:
+	check(ProjectSettings.get_setting("application/config/name") == "Shapeshifter Duel"
+		and TitleScreen.LINE1 == "SHAPESHIFTER" and TitleScreen.LINE2 == "DUEL", "project and drawn title share the singular name")
+	var migration := preload("res://scripts/core/title_save_migration.gd")
+	var folder := ProjectSettings.globalize_path("user://title_save_test_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var old_dir := folder.path_join("Shapeshifters Duel")
+	var new_dir := folder.path_join("Shapeshifter Duel")
+	DirAccess.make_dir_recursive_absolute(old_dir)
+	DirAccess.make_dir_recursive_absolute(new_dir)
+	for filename: String in migration.SAVE_FILES:
+		var legacy := ConfigFile.new()
+		legacy.set_value("test", "value", filename)
+		legacy.save(old_dir.path_join(filename))
+	var newer := ConfigFile.new()
+	newer.set_value("test", "value", "newer preference")
+	newer.save(new_dir.path_join("art_style.cfg"))
+	migration.restore(new_dir)
+	for filename: String in migration.SAVE_FILES:
+		var restored := ConfigFile.new()
+		check(restored.load(new_dir.path_join(filename)) == OK, "title migration restores " + filename)
+		check(restored.get_value("test", "value") == ("newer preference" if filename == "art_style.cfg" else filename), "title migration preserves existing data: " + filename)
+		check(FileAccess.file_exists(old_dir.path_join(filename)), "title migration keeps the original " + filename)
+	DirAccess.remove_absolute(new_dir.path_join("difficulty_progress.cfg"))
+	migration.restore(new_dir)
+	check(not FileAccess.file_exists(new_dir.path_join("difficulty_progress.cfg")), "a completed migration does not resurrect deleted progress")
+	for directory: String in [old_dir, new_dir]:
+		for filename: String in migration.SAVE_FILES + [migration.MARKER]:
+			if FileAccess.file_exists(directory.path_join(filename)):
+				DirAccess.remove_absolute(directory.path_join(filename))
+		DirAccess.remove_absolute(directory)
+	DirAccess.remove_absolute(folder)
 
 
 ## The atlas file the game loads matches the shapes drawn by Shapes.build_image

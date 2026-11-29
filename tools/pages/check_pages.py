@@ -86,6 +86,8 @@ def check():
     for path, (_, page) in pages.items():
         if re.search(r'\bAI\b', ' '.join(page.words)):
             errors.append(f"{path.name}: unwanted AI wording in public text")
+        if re.search(r'\bshapeshifters\s+duel\b', ' '.join(page.words), re.I):
+            errors.append(f"{path.name}: inconsistent game title; use Shapeshifter Duel")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Verified {len(pages)} pages: local links, media paths, shared theme and game data.")

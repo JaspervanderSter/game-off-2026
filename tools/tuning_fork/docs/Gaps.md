@@ -16,7 +16,7 @@ and its project window.
 - **Music (21 November 2026):** the Music tab and shared track player extend
   the original SFX-only scope; [[Music]] defines this addition. Game-specific
   phase bindings, map synchronization and fallback generators remain game code.
-  Tuning Fork does not synthesize or bake arbitrary runtime code. Shapeshifters
+  Tuning Fork does not synthesize or bake arbitrary runtime code. Shapeshifter
   Duel supplies its 160-second map reference and separate `default/` and `custom/` Windows workspaces. The game project configures `custom` as its sole editable audio root in
   `tuning_fork.json`; the editor exposes only that root, without mode selectors.
 - **Music preview:** configuration buttons preview transitions between tracks;
@@ -35,7 +35,7 @@ and its project window.
   out like `sfx/` over every folder the runtime reads. It works like the
   `sfx/` folder beside the executable: its sound files replace all the files
   of their event, and its JSON files apply key by key. `Sfx.set_overlay("")`
-  removes it. Shapeshifters Duel uses it for its Windows alternate audio mode
+  removes it. Shapeshifter Duel uses it for its Windows alternate audio mode
   (`custom/sfx/`, Ctrl+Shift+M). [[Playback]] lists only `play`, `stop` and
   `set_group_volume` as the programmer's calls, and the tool ignores overlays.
 - **Runtime:** the project setting `audio/tuning_fork/log_plays` (Project
@@ -47,7 +47,7 @@ and its project window.
 
 ## Release audio (25 November 2026)
 
-Shapeshifters Duel now includes the designer workspace in Web exports and
+Shapeshifter Duel now includes the designer workspace in Web exports and
 plays it unconditionally, with no mode selector or saved desktop preference.
 Windows retains its editable workspace and saved Default/Custom choice; fresh
 Windows installs start in Custom. The shared music reader supports packed

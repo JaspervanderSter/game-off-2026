@@ -54,7 +54,7 @@ foreach ($workspace in @("default", "custom")) {
 Copy-Item -LiteralPath (Join-Path $project "tuning_fork.json") -Destination $Out
 Copy-Item -LiteralPath (Join-Path $project "AUDIO_WORKSPACE.md") -Destination $Out
 @"
-Sound effects of Shapeshifters Duel
+Sound effects of Shapeshifter Duel
 
 Each sound is an event, sorted in folders: ui, coins, combat, abilities,
 shapeshift, duel. The game plays an event by its path, such as combat/hit:

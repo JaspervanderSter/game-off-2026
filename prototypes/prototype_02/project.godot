@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Shapeshifters Duel"
+config/name="Shapeshifter Duel"
 config/description="Shapeshifter Duel is an auto-battler where you shapeshift creatures mid-fight."
 config/version="0.2.0"
 run/main_scene="res://main.tscn"

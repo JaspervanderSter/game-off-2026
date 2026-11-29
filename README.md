@@ -18,7 +18,7 @@ and a `README.md` describing it.
 
 ## Automatic itch.io release
 
-`tools/release_itch.ps1` publishes Shapeshifters Duel to
+`tools/release_itch.ps1` publishes Shapeshifter Duel to
 <https://spacemonkeyc.itch.io/shapeshifter-duel> without any manual step:
 it fast-forwards `main` from `origin`, runs `tests/run_tests.tscn`, builds the
 Windows export (with `export_windows.ps1`), the Web export and the Android APK

@@ -1,4 +1,4 @@
-# Builds Shapeshifters Duel for Windows, the Web and Android from the latest main and
+# Builds Shapeshifter Duel for Windows, the Web and Android from the latest main and
 # uploads them to itch.io with butler. Run it from a normal PowerShell terminal.
 #
 #   .\tools\release_itch.ps1                 pull main, test, build, upload
@@ -37,6 +37,7 @@ $webOut = Join-Path $exportRoot "ShapeshiftersDuel-Web"
 $androidOut = Join-Path $exportRoot "ShapeshiftersDuel-Android"
 $stateDir = Join-Path $env:LOCALAPPDATA "ShapeshiftersDuelRelease"
 $stateFile = Join-Path $stateDir "last_released_commit.txt"
+# Stable legacy task identifier: existing scheduled releases keep using the same task.
 $taskName = "Shapeshifters Duel itch release"
 $expectedOrigin = "https://github.com/JaspervanderSter/game-off-2026.git"
 
@@ -98,7 +99,7 @@ if ($RegisterTask) {
 	$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arguments -WorkingDirectory $repo
 	$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
 	$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-	Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description "Builds and uploads Shapeshifters Duel to itch.io when main has a new commit." -Force | Out-Null
+	Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description "Builds and uploads Shapeshifter Duel to itch.io when main has a new commit." -Force | Out-Null
 	Write-Host "Registered '$taskName': checks main every $IntervalMinutes minutes while you are logged in."
 	Write-Host "Logs: $stateDir\logs"
 	return

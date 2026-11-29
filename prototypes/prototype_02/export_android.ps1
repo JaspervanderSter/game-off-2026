@@ -1,4 +1,4 @@
-# Exports a signed Android APK of Shapeshifters Duel (see README, "Android build").
+# Exports a signed Android APK of Shapeshifter Duel (see README, "Android build").
 #
 #   .\export_android.ps1 [-Godot <path to Godot_v4.x_console.exe>] [-Out <folder>]
 #
@@ -74,7 +74,7 @@ if (-not (Test-Path -LiteralPath $keystore)) {
 	New-Item -ItemType Directory -Force (Split-Path $keystore), (Split-Path $secretFile) | Out-Null
 	# keytool reports progress on stderr, which PowerShell 5.1 can turn into errors.
 	$ErrorActionPreference = "Continue"
-	& $keytool -genkeypair -keystore $keystore -alias $alias -keyalg RSA -keysize 2048 -validity 10000 -storepass $password -keypass $password -dname "CN=Shapeshifters Duel" 2>&1 | Out-Null
+	& $keytool -genkeypair -keystore $keystore -alias $alias -keyalg RSA -keysize 2048 -validity 10000 -storepass $password -keypass $password -dname "CN=Shapeshifter Duel" 2>&1 | Out-Null
 	$ErrorActionPreference = "Stop"
 	if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $keystore)) { throw "keytool could not create $keystore." }
 	Set-Content -LiteralPath $secretFile -Value $password -Encoding ascii -NoNewline

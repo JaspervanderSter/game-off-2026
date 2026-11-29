@@ -64,14 +64,14 @@ html = '''<!doctype html>
 <p class="lead">The current characters and their movement in the game.</p>
 <div class="meta"><span class="tag">2D heroic fantasy</span><span class="tag">Visuals: @@CHECKED@@</span></div>
 <p class="related-links"><a href="#characters">Characters</a> · <a href="#motion">Animation</a> · <a href="#request">Original exploration brief</a></p>
-<figure class="hero-shot">@@PREP_IMAGE@@<figcaption>The prototype during preparation. <a href="@@PREP@@" download="Shapeshifters-Duel-board.png">Save the screenshot for your sketches</a>.</figcaption></figure>
+<figure class="hero-shot">@@PREP_IMAGE@@<figcaption>The prototype during preparation. <a href="@@PREP@@" download="Shapeshifter-Duel-board.png">Save the screenshot for your sketches</a>.</figcaption></figure>
 <p class="intro">A single-player journey of wizard duels: recruit fighters, then transform allies or enemies during automatic combat. The mood is playful, mischievous and a little absurd; silhouettes and team colours must stay clear in a crowded fight.</p>
 </section>
 <section id="characters"><p class="eyebrow">02 / What exists today</p><div class="section-head"><h2>Two families. One cast apart.</h2><div class="toolbar" role="group" aria-label="Character preview size"><button id="large" aria-pressed="true">Enlarged</button><button id="small" aria-pressed="false">Approx. gameplay size</button></div></div>
 <p class="intro">The prototype has 12 fantasy fighters and 12 animal forms. These are the current default visuals: the pixel art sprites of all 24 forms.</p>
 <h3>Fantasy fighters</h3><div class="roster">@@FANTASY@@</div>
 <h3>Animal forms</h3><div class="roster">@@ANIMALS@@</div>
-<p class="meta">Blue and red circles identify the two teams. <a href="@@ROSTER@@" download="Shapeshifters-Duel-current-characters.png">Save the character reference sheet</a>.</p>
+<p class="meta">Blue and red circles identify the two teams. <a href="@@ROSTER@@" download="Shapeshifter-Duel-current-characters.png">Save the character reference sheet</a>.</p>
 <div class="sample"><div class="pair">@@GUARDIAN@@<span class="arrow" aria-label="can transform into">→</span>@@RABBIT@@</div><p><strong>A useful starting pair: Shield Guardian + Rabbit.</strong><br>Armoured strength versus agility: a solid guardian and a quick, unexpectedly fierce rabbit. The rabbit should look less powerful, but still ready to fight. Keep their on-board size comparable so both remain easy to read. This is one possible transformation, not a fixed pair.</p></div>
 </section>
 <section id="motion"><p class="eyebrow">03 / Animation</p><h2>An approach to explore together.</h2><p class="intro">For the prototype, I move, rotate and scale static drawings to keep the workload small. Dedicated character animations could be interesting too, with a different scope. These clips show the current approach.</p>

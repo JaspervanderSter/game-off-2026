@@ -114,6 +114,10 @@ var duel_framed := false
 const DUEL_SIZE := Vector2(1280, 720)
 
 
+func _enter_tree() -> void:
+	preload("res://scripts/core/title_save_migration.gd").restore()
+
+
 func inspection_available() -> bool:
 	return phase in [Phase.PACK, Phase.PREP] and not map_screen.visible
 

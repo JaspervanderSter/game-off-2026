@@ -11,12 +11,12 @@ normal verification.
 ## Release exports
 
 For Windows exports, run `prototypes/prototype_02/export_windows.ps1` for
-Shapeshifters Duel and `tools/tuning_fork/export_windows.ps1` for Tuning Fork.
+Shapeshifter Duel and `tools/tuning_fork/export_windows.ps1` for Tuning Fork.
 Use the scripts' default output paths so each run refreshes its build in place.
 Pass `-Godot` if needed to locate the editor. Leave `-Out` unset unless the user
 explicitly requests a different destination.
 
-`tools/release_itch.ps1` builds the Shapeshifters Duel exports (Windows, Web
+`tools/release_itch.ps1` builds the Shapeshifter Duel exports (Windows, Web
 into `export/ShapeshiftersDuel-Web/`, and Android into
 `export/ShapeshiftersDuel-Android/` with `prototypes/prototype_02/export_android.ps1`)
 and uploads them to itch.io with
@@ -38,6 +38,15 @@ the definition differ, update `Gaps.md`.
 ## Language
 
 Write shared project documentation in English. Conversation with the user may remain in French.
+
+## Game title
+
+The game title is **Shapeshifter Duel**, singular, everywhere it is displayed:
+title artwork, window title, platform metadata, public pages and documentation.
+Do not use "Shapeshifters Duel" as a product name.
+Existing export filenames and paths, Android package ID, signing key, scheduled
+task identifier and legacy save-folder name are compatibility identifiers,
+not alternate titles. Keep those stable; new public image filenames use the singular.
 
 ## Project website and shared theme
 

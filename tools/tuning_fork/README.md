@@ -127,7 +127,7 @@ identical MusicCatalog/MusicVoice scripts, with parity tested. See
 [`docs/Music.md`](docs/Music.md).
 
 Both tabs open the project's configured audio root directly, without folder
-or mode selectors. For Shapeshifters Duel, open the game folder: its
+or mode selectors. For Shapeshifter Duel, open the game folder: its
 `tuning_fork.json` exposes only `custom/sfx/` and `custom/music/`.
 Ctrl+Shift+M in the Windows game opens Default / Custom. A fresh Windows build
 starts in Custom, and the game remembers the selected mode across restarts.
@@ -166,5 +166,5 @@ The SFX and Music tabs edit one audio root, with no workspace or game-mode
 selectors. An optional `tuning_fork.json` in the selected project folder sets
 `audio_root` to a relative subfolder, for example `{"audio_root": "audio"}`.
 Without this file, the tool opens `sfx/` and `music/` directly in the selected
-folder. It does not search sibling folders. Shapeshifters Duel supplies this
+folder. It does not search sibling folders. Shapeshifter Duel supplies this
 configuration in source and Windows exports to expose only its editable audio.

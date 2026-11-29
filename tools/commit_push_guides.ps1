@@ -2,27 +2,32 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $paths = @(
-    'docs/assets/site.css',
-    'docs/audio.html',
+    'AGENTS.md',
+    'README.md',
     'docs/design/Artist Brief.html',
-    'docs/design/Artist Brief.md',
-    'docs/design/character_pngs/Character Guide.html',
-    'docs/design/character_pngs/Character Guide.md',
-    'docs/how-to-play.html',
+    'docs/design/Prototype 02.md',
     'docs/index.html',
     'docs/tuning-fork-guide.html',
-    'docs/tuning-fork.html',
-    'tools/pages/README.md',
-    'tools/pages/assets/itch-cover.jpg',
-    'tools/pages/build_character_guide.py',
+    'prototypes/prototype_02/README.md',
+    'prototypes/prototype_02/addons/tuning_fork/plugin.cfg',
+    'prototypes/prototype_02/export_android.ps1',
+    'prototypes/prototype_02/export_presets.cfg',
+    'prototypes/prototype_02/export_windows.ps1',
+    'prototypes/prototype_02/project.godot',
+    'prototypes/prototype_02/scripts/main.gd',
+    'prototypes/prototype_02/scripts/ui/title_screen.gd',
+    'prototypes/prototype_02/tests/run_tests.gd',
+    'tools/commit_push_guides.ps1',
+    'tools/pages/build_artist_brief.py',
     'tools/pages/check_pages.py',
-    'tools/pages/content/how-to-play.html',
     'tools/pages/content/tuning-fork-guide.html',
-    'tools/pages/itch_card.py',
-    'tools/pages/player_reference.py',
-    'tools/pages/assets/itch-cover.png',
-    'tools/pages/character_reference.py',
-    'tools/commit_push_guides.ps1'
+    'tools/release_itch.ps1',
+    'tools/tuning_fork/README.md',
+    'tools/tuning_fork/docs/Gaps.md',
+    'tools/tuning_fork/docs/Music.md',
+    'tools/tuning_fork/docs/Tool.md',
+    'prototypes/prototype_02/scripts/core/title_save_migration.gd',
+    'prototypes/prototype_02/scripts/core/title_save_migration.gd.uid'
 )
 function Invoke-RepoGit {
     param([string[]]$GitArgs)
@@ -56,7 +61,7 @@ try {
 Invoke-RepoGit -GitArgs (@('add', '--') + $paths)
 Invoke-RepoGit -GitArgs @('diff', '--cached', '--check')
 if (@(Invoke-RepoGit -GitArgs @('diff', '--cached', '--name-only')).Count -gt 0) {
-    Invoke-RepoGit -GitArgs @('commit', '-m', 'Complete character reference and refresh the game cover')
+    Invoke-RepoGit -GitArgs @('commit', '-m', 'Standardize the public title as Shapeshifter Duel and preserve desktop saves')
 }
 Invoke-RepoGit -GitArgs @('fetch', 'origin', 'main')
 Invoke-RepoGit -GitArgs @('merge', '--no-edit', 'refs/remotes/origin/main')
