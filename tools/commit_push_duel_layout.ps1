@@ -36,5 +36,16 @@ $pending = @(Invoke-RepoGit -GitArgs @('diff', '--cached', '--name-only'))
 if ($pending.Count -gt 0) {
     Invoke-RepoGit -GitArgs @('commit', '-m', 'Enlarge shared duel layout and keep fight button clear of board')
 }
+$remaining = @(Invoke-RepoGit -GitArgs @('status', '--porcelain'))
+if ($remaining.Count -gt 0) {
+    throw 'Other local changes remain. Commit or stash them before synchronizing; nothing was discarded.'
+}
+# Another contributor may have pushed since the last local fetch. Merge the
+# fetched main normally so both histories (including our layout commit) survive.
+Invoke-RepoGit -GitArgs @('fetch', 'origin', 'main')
+& git -C $repo merge --no-edit FETCH_HEAD
+if ($LASTEXITCODE -ne 0) {
+    throw 'Remote changes could not be merged automatically. No push was made. Send git status so the conflict can be resolved; do not force-push.'
+}
 Invoke-RepoGit -GitArgs @('push', 'origin', 'main')
 Invoke-RepoGit -GitArgs @('status', '--short')
