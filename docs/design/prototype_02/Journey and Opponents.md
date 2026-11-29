@@ -497,6 +497,12 @@ proposals in the real merchant duel:
   padlock does): the short leg springs straight out of the body with a bounce
   and the open lock turns a dull, pale brass, so an open lock reads at a glance;
   pushing the shackle in clicks it shut, gold again.
+- **The padlock sounds are a dry snap** (chosen 29 November 2026 from three
+  rounds of four proposals): locking is a short, tight click with a little low
+  body at the latch's impact, unlocking a lighter, higher one when the shackle
+  hits its stop. Rejected: a realistic brass padlock (slide, double click and
+  spring), a heavy iron clunk, a magic bell chord, wooden "tok"s, and any
+  metallic ring after the click, which sounds like glass.
 - **A new round's offers are already on the stall** as it slides in.
 
 Implementation choices: the glint starts 0.5 s after a reroll starts making

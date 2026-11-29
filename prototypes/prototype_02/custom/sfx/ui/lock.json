@@ -1,5 +1,5 @@
 {
-	"description": "The player locks a shop offer: its shackle slides in and the latch snaps at 0.07 s, with the padlock animation's impact.",
+	"description": "The player locks a shop offer: a dry, short snap at 0.07 s, on the padlock animation's impact.",
 	"group": "ui",
 	"loop": false,
 	"protected": false,

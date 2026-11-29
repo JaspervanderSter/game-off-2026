@@ -665,8 +665,8 @@ are copied back into the project's `default/sfx/` and `default/music/` folders.
 | `ui/map_opponent_appear` | ui | The next journey opponent springs out of the ground at the end of its path (plays the files of `coins/pop`, lower) |
 | `ui/clouds` | ui | Clouds roll over the screen between the journey map and a duel, and again as they part (two synthesised takes, `tools/make_cloud_whoosh.gd`) |
 | `ui/click` | ui | Interface click: difficulty, picking up or reselecting a creature, enemy reroll, restart |
-| `ui/lock` | ui | The player locks a shop offer: the shackle slides in and the latch snaps at 0.07 s, on the padlock animation's impact (synthesised, `tools/make_padlock_sounds.gd`) |
-| `ui/unlock` | ui | The player unlocks a shop offer: the latch lets go and the shackle clacks against its stop at 0.11 s (synthesised, `tools/make_padlock_sounds.gd`) |
+| `ui/lock` | ui | The player locks a shop offer: a dry, short snap at 0.07 s, on the padlock animation's impact (synthesised, `tools/make_padlock_sounds.gd`) |
+| `ui/unlock` | ui | The player unlocks a shop offer: a lighter, higher snap at 0.11 s, when the shackle hits its stop (synthesised, `tools/make_padlock_sounds.gd`) |
 | `ui/fail` | ui | Unavailable or invalid action, such as a locked difficulty, fizzled cast or invalid drop |
 | `ui/buy` | ui | Starting composition, player sale, enemy purchase or wand upgrade |
 | `ui/battle_start` | ui | A fight successfully starts (plays the files of `ui/click`) |

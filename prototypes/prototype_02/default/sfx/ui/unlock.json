@@ -1,5 +1,5 @@
 {
-	"description": "The player unlocks a shop offer: the latch lets go and the shackle springs up, clacking against its stop at 0.11 s.",
+	"description": "The player unlocks a shop offer: a lighter, higher snap at 0.11 s, when the shackle hits its stop.",
 	"group": "ui",
 	"loop": false,
 	"protected": false,
