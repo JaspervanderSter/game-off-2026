@@ -961,7 +961,10 @@ last-creature safety net was removed after playtest). The empty bench and its dr
 An animated wand invites the first allied cast, then the first enemy cast. The
 allied cue never aims at the tank (the shield guardian) while another ally can
 take the cast: it picks the least armoured ally, the farthest from the enemies
-on a tie, and the tank only as the last creature left. In
+on a tie, and the tank only as the last creature left. The hex cue and its
+spotlight aim at the enemy a hex is expected to weaken most
+(`EnemyAI.hex_loss`, the AI's form values under the visible 55/30/15 odds):
+the swamp witch's leading rabbit, whose every outcome is weaker. In
 the druid's and the swamp witch's duels, combat stops while that cue waits and
 resumes once the player has tried the cast (`awaiting_learning_cast()` in
 `main.gd`). The cue appears only in those two duels, until that cast has been

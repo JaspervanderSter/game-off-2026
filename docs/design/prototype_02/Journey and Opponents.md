@@ -38,7 +38,7 @@ Related notes: [[Prototype 02]], [[Roster and Transformation Map]],
 | 1 | Forest | Hunter | No | Placing creatures, automatic combat, hearts lost per surviving enemy | One wolf |
 | 2 | Forest | Druid | Yes | The wand: shapeshifting one's own creatures (blessing), charge crystals | Deer and wolf |
 | 3 | Forest | Lumberjack | No | Creature shop: buying, income every round, gold for lost hearts | Two spearmen and a wolf |
-| 4 | Forest | Swamp witch | Yes | Hex: shapeshifting and stunning enemy creatures | Two wolves, a deer and an archer |
+| 4 | Forest | Swamp witch | Yes | Hex: shapeshifting and stunning enemy creatures | A rabbit, a wolf, a deer and an archer |
 | 5 | Forest (boss) | Archdruid | Yes | Animal bonuses after an allied shapeshift (rabbit leap within the forest roster) | Two wolves, two rabbits and a spearman |
 | 6 | Town | Merchant | No | Selling, rerolling and locking offers | Troupe |
 | 7 | Town | Innkeeper | No | Peasants and their harvest | Tavern |
@@ -127,7 +127,8 @@ Current implementation defaults, available for playtest revision:
   armies were too trivial; each lesson now fields one creature more than the
   previous one, a gentle rise in difficulty (confirmed request; the armies are
   implementation choices): hunter a wolf; druid a deer and a wolf; lumberjack two
-  spearmen and a wolf; swamp witch two wolves, a deer and an archer; archdruid two
+  spearmen and a wolf; swamp witch a rabbit, a wolf, a deer and an archer
+  (her first wolf became a rabbit on 29 November 2026, see below); archdruid two
   wolves, two rabbits and a spearman. The first three fall to the player's
   opening alone; the witch and the archdruid need purchases. In simulation a
   player buying whatever is affordable, without casting, beats the witch in two
@@ -163,9 +164,21 @@ Current implementation defaults, available for playtest revision:
   would teach a bad move. The cue picks the ally with the least armour; on a tie,
   the one farthest from the enemies, the least likely to be their target. The
   tank is invited only when it is the last creature to cast on, so the lesson
-  can still happen. The witch's hex cue keeps aiming at the first enemy (hexing
-  an armoured foe is a good move), and the druid's own demonstration casts on
-  its first spearman, as its army has no shield guardian.
+  can still happen. The druid's own demonstration casts on its first spearman,
+  as its army has no shield guardian.
+- **Revised after playtest (29 November 2026):** the witch's hex cue aimed at her
+  first wolf, which a hex turns into a spearman (55 %), a **shield guardian**
+  (30 %) or an archer (15 %): one lesson in three handed her an armoured tank and
+  taught a bad move. Confirmed choice among four proposals (the rejected ones:
+  forcing the lesson's outcome, a protective exception that would also make the
+  shown odds lie; aiming at the back-row archer, which a hex mostly turns into a
+  stronger rabbit or wolf):
+  - the witch's army now **leads with a rabbit** instead of her first wolf
+    (rabbit, wolf, deer, archer). Every outcome of a hexed rabbit (archer,
+    spearman, shield guardian) is a weaker creature;
+  - the hex cue aims at the enemy **a hex is expected to weaken most**, by the
+    AI's own form values and the visible 55/30/15 odds (`EnemyAI.hex_loss`); the
+    first enemy wins a tie. Against the witch it is the rabbit.
 
 ### Closed forest transformation graph
 
@@ -394,7 +407,7 @@ blocked, and combat slows to a quarter speed while the dimming is full.
 | Fight button (hunter) | The fight button, until it is pressed | First preparation |
 | Wand (druid) | Charge crystals | First fight |
 | Shop (lumberjack) | Creature stall | Shop in place |
-| Hex (swamp witch) | First enemy creature, followed | First fight |
+| Hex (swamp witch) | The enemy the hex cue invites (her rabbit), followed | First fight |
 | Animal bonus (archdruid) | The creature, followed | First allied shapeshift into a bonus form |
 | Trading (merchant) | No spotlight: the reroll button glints (see "Trading lesson") | Whenever a reroll makes sense |
 | Harvest (innkeeper) | The harvester's coins, followed into the purse | First fight with a harvester |

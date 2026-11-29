@@ -347,6 +347,17 @@ static func _cheapest(state: WizardState) -> OwnedCreature:
 	return best
 
 
+## Value a hex is expected to take from a creature of `form`: its form value
+## minus the mean of its outcomes under the visible 55/30/15 distribution
+## (level and health stay out, they scale both sides alike). Negative when the
+## hex is expected to strengthen it.
+static func hex_loss(rules: Ruleset, form: String, stars: int = 0, profile: Dictionary = DEFAULT_PROFILE) -> float:
+	var expected := 0.0
+	for outcome in rules.outcomes(form):
+		expected += outcome.chance * form_value(outcome.id, stars, profile)
+	return form_value(form, stars, profile) - expected
+
+
 ## Evaluate expected form value using the same visible 55/30/15 distribution
 ## as the player. Never inspect the next random roll or grant free resources.
 static func choose_cast(battle: Battle, team: int, profile: Dictionary = DEFAULT_PROFILE, extra_threshold := 0.0) -> Unit:

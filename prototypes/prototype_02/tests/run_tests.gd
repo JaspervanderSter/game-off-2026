@@ -62,6 +62,7 @@ func _ready() -> void:
 	_test_reroll_glint()
 	_test_learning_pause()
 	_test_learning_cue_spares_tank()
+	_test_hex_cue_weakens_foe()
 	_test_abandon_replay()
 	_test_screen_transition()
 	_test_screen_layout()
@@ -3535,6 +3536,36 @@ func _test_learning_cue_spares_tank() -> void:
 			"pack %d: the tank is invited only when it is the last ally" % slot)
 	game.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://learning_cue_tank_test_%d.cfg" % OS.get_process_id()))
+
+
+## The witch's hex cue aims at the enemy a hex weakens most: her leading
+## rabbit, whose every outcome is a weaker creature (playtest, 29 November
+## 2026: a cued wolf could become a shield guardian).
+func _test_hex_cue_weakens_foe() -> void:
+	var game = load("res://main.tscn").instantiate()
+	add_child(game)
+	game.set_physics_process(false)
+	game.difficulty_progress_path = "user://hex_cue_test_%d.cfg" % OS.get_process_id()
+	game.journey.completed.assign(range(Journey.stage_count()))
+	game.journey.lessons_done.clear()
+	game.new_duel()
+	game.choose_stage(3)
+	game.choose_pack(0)
+	game._advance_enemy_preparation(1.0)
+	game.start_combat()
+	var target: Unit = game.learning_cast_target()
+	check(target != null and target.team == 1 and target.form_id == "rabbit", "the witch's hex cue aims at her rabbit")
+	if target != null:
+		var loss := EnemyAI.hex_loss(game.ruleset, target.form_id, target.stars)
+		for u in game.battle.living(1):
+			check(EnemyAI.hex_loss(game.ruleset, u.form_id, u.stars) <= loss + 0.01,
+				"the cued %s loses at least as much as the %s" % [target.form_id, u.form_id])
+		var value := EnemyAI.form_value(target.form_id, target.stars)
+		for outcome in game.ruleset.outcomes(target.form_id):
+			check(EnemyAI.form_value(outcome.id, target.stars) < value,
+				"a hexed rabbit never becomes a stronger %s" % outcome.id)
+	game.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://hex_cue_test_%d.cfg" % OS.get_process_id()))
 
 
 ## Trading is shown without a spotlight (playtest, 21 November 2026): the reroll

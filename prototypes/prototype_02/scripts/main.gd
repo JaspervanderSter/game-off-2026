@@ -1317,8 +1317,9 @@ func _hover_at(mouse: Vector2) -> Dictionary:
 
 
 ## Forest lesson cue: the creature the player is invited to shapeshift (an ally
-## before hexes, never the tank while another ally is ready; an enemy
-## afterwards), or null once tried or when none is ready.
+## before hexes, never the tank while another ally is ready; afterwards the
+## enemy a hex is expected to weaken most, EnemyAI.hex_loss), or null once
+## tried or when none is ready.
 ## Shown only in the duel that teaches that cast (the druid's wand, the swamp
 ## witch's hex) and only until the player has tried it once, ever (saved).
 func learning_cast_target() -> Unit:
@@ -1335,8 +1336,9 @@ func learning_cast_target() -> Unit:
 		if u.immune_t > 0.0 or not battle.can_target(0, u):
 			continue
 		if hex:
-			return u
-		if best == null or _better_lesson_ally(u, best):
+			if best == null or _better_lesson_foe(u, best):
+				best = u
+		elif best == null or _better_lesson_ally(u, best):
 			best = u
 	return best
 
@@ -1350,6 +1352,13 @@ func _better_lesson_ally(u: Unit, best: Unit) -> bool:
 	if not is_equal_approx(u.armour(), best.armour()):
 		return u.armour() < best.armour()
 	return _distance_to_foes(u) > _distance_to_foes(best) + 0.5
+
+
+## Witch's lesson: invite the hex the player gains most from, never one that
+## hands the opponent a stronger creature (a wolf can become a shield guardian,
+## an archer mostly a rabbit). The first enemy wins a tie.
+func _better_lesson_foe(u: Unit, best: Unit) -> bool:
+	return EnemyAI.hex_loss(ruleset, u.form_id, u.stars) > EnemyAI.hex_loss(ruleset, best.form_id, best.stars) + 0.01
 
 
 func _distance_to_foes(u: Unit) -> float:
@@ -1407,9 +1416,13 @@ func _watch_rule_spotlight() -> void:
 	elif rule == Ruleset.WAND and player.can_cast():
 		_spotlight(Hud.charge_pos(1), Vector2(120, 46))
 	elif rule == Ruleset.HEX:
+		# The spotlight follows the creature the hex cue invites, if any.
 		var foes := battle.living(1)
-		if not foes.is_empty():
-			_spotlight(Rules.board_to_screen(foes[0].position), Vector2(48, 48), foes[0])
+		var lit: Unit = learning_cast_target()
+		if lit == null and not foes.is_empty():
+			lit = foes[0]
+		if lit != null:
+			_spotlight(Rules.board_to_screen(lit.position), Vector2(48, 48), lit)
 	elif rule == Ruleset.CASTERS:
 		for u in battle.units:
 			if u.alive and u.channel_t > 0.0:

@@ -43,12 +43,14 @@ const OPPONENTS := [
 ## Forest encounters are lessons, not competitive duels. Their small, fixed
 ## armies never grow during a duel, but each opponent fields a little more than
 ## the previous one, so the island's difficulty rises gently (playtest request).
-## Ordinary creature stats and abilities still apply.
+## Ordinary creature stats and abilities still apply. The swamp witch leads
+## with a rabbit, the creature every hex outcome weakens, so her hex lesson
+## never turns its target into a stronger one (playtest, 29 November 2026).
 const FOREST_ARMIES := [
 	["wolf"],
 	["deer", "wolf"],
 	["spearman", "spearman", "wolf"],
-	["wolf", "wolf", "deer", "archer"],
+	["rabbit", "wolf", "deer", "archer"],
 	["wolf", "rabbit", "wolf", "spearman", "rabbit"],
 ]
 
