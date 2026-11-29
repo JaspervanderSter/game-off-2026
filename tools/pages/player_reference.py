@@ -9,13 +9,31 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def constant(source, name):
-    match = re.search(r"const " + name + r" := ([\[{].*?^[\]}])", source, re.M | re.S)
-    return ast.literal_eval(match.group(1))
+    match = re.search(r"^const " + name + r"(?:\s*:\s*[^=\n]+)?\s*(?::=|=)\s*([\[{].*?^[\]}]|[^\n]+)", source, re.M | re.S)
+    if not match:
+        raise ValueError(f"Missing game constant: {name}")
+    literal = match.group(1)
+    # Opponent data references rule IDs; retain their names as plain strings.
+    literal = re.sub(r"Ruleset\.([A-Z_]+)", lambda m: repr(m.group(1).lower()), literal)
+    literal = re.sub(r"\b(true|false)\b", lambda m: m.group().title(), literal)
+    return ast.literal_eval(literal)
+
+
+def table(headers, rows, label):
+    esc = html.escape
+    head = "".join(f'<th scope="col">{esc(h)}</th>' for h in headers)
+    body = "".join('<tr><th scope="row">' + row[0] + '</th>'
+                   + ''.join(f'<td>{cell}</td>' for cell in row[1:]) + '</tr>' for row in rows)
+    return f'<div class="manual-table" tabindex="0" role="region" aria-label="{esc(label)}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 def render_reference():
     source = (ROOT / "prototypes/prototype_02/scripts/data/creature_db.gd").read_text(encoding="utf-8")
     forms, packs, stages, outcomes = [constant(source, n) for n in ("FORMS", "PACKS", "STAGES", "OUTCOME_ORDER")]
+    rules_source = (ROOT / "prototypes/prototype_02/scripts/core/rules.gd").read_text(encoding="utf-8")
+    roster_source = (ROOT / "prototypes/prototype_02/scripts/core/ruleset.gd").read_text(encoding="utf-8")
+    opponents_source = (ROOT / "prototypes/prototype_02/scripts/data/opponent_db.gd").read_text(encoding="utf-8")
+    opponents = constant(opponents_source, "OPPONENTS")
     notes = (ROOT / "docs/design/character_pngs/Character Guide.md").read_text(encoding="utf-8")
     names = {re.search(r"`([^`]+)`", heading).group(1): heading.split(" (`")[0]
              for heading in re.findall(r"^### (.+)$", notes, re.M)}
@@ -48,11 +66,40 @@ def render_reference():
     assert set(names) == set(forms) == set(outcomes) == set(roles)
     esc = html.escape
     link = lambda key: f'<a href="#creature-{key}">{esc(names[key])}</a>'
-    rows = []
-    for pack in packs:
-        contents = ", ".join(link(k) + (f' ×{pack["forms"].count(k)}' if pack["forms"].count(k) > 1 else "") for k in dict.fromkeys(pack["forms"]))
-        rows.append(f'<tr><th scope="row">{esc(pack["name"])}</th><td>{contents}</td><td>{pack["bonus_gold"]}</td></tr>')
-    packs_html = '<div class="manual-table" tabindex="0" role="region" aria-label="Starting packs"><table><thead><tr><th>Pack</th><th>Creatures</th><th>Bonus gold</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
+    packs_html = ""
+    for island, island_packs in [("Forest", constant(opponents_source, "LEARNING_PACKS")),
+                                 ("Town", constant(opponents_source, "TOWN_PACKS")), ("Magic School", packs)]:
+        rows = []
+        for pack in island_packs:
+            contents = ", ".join(link(k) + (f' ×{pack["forms"].count(k)}' if pack["forms"].count(k) > 1 else "") for k in dict.fromkeys(pack["forms"]))
+            rows.append([esc(pack["name"]), contents, str(pack["bonus_gold"])])
+        packs_html += f'<h3>{island}</h3>' + table(["Team", "Creatures", "Bonus gold"], rows, f"{island} starting teams")
+    rule_names = {"": "Team placement", "wand": "Allied transformations", "shop": "Buying & selling",
+                  "hex": "Enemy hexes", "animal_bonus": "Allied entry effects", "trade": "Rerolls & locks",
+                  "harvest": "Peasant harvest", "merge": "Merging", "casters": "Fire & frost mages",
+                  "frenzy": "Frenzy", "upgrade_recharge": "Recharge upgrade", "upgrade_hex": "Hex upgrade",
+                  "upgrade_charges": "Starting charges upgrade", "upgrade_heal": "Healing upgrade"}
+    journey_rows = []
+    zone_size = constant(opponents_source, "ZONE_SIZE")
+    for i, opponent in enumerate(opponents):
+        island = ["Forest", "Town", "Magic School"][i // zone_size]
+        addition = rule_names[opponent["rule"]] if opponent["rule"] else ("Team placement" if i == 0 else "Final duel")
+        journey_rows.append([esc(opponent["name"]), island, esc(addition)])
+    journey_html = table(["Opponent", "Island", "Introduces"], journey_rows, "Journey progression")
+    costs = constant(rules_source, "WAND_UPGRADE_COSTS")
+    upgrades = [
+        ("recharge", "Recharge", f'{constant(rules_source, "RECHARGE_TIME"):g} → {constant(rules_source, "UPGRADED_RECHARGE_TIME"):g} seconds'),
+        ("charges", "Starting charges", f'{constant(rules_source, "START_CHARGES")} → 2 → {constant(rules_source, "MAX_CHARGES")}'),
+        ("heal", "Allied healing", f'{constant(rules_source, "SHIFT_HEAL"):.0%} → {constant(rules_source, "UPGRADED_SHIFT_HEAL"):.0%} of new max health'),
+        ("hex", "Enemy stun", f'{constant(rules_source, "ENEMY_SHIFT_STUN"):g} → {constant(rules_source, "UPGRADED_ENEMY_SHIFT_STUN"):g} seconds'),
+    ]
+    upgrades_html = table(["Upgrade", "Effect", "Gold per level"],
+                          [[name, esc(effect), " / ".join(map(str, costs[key]))] for key, name, effect in upgrades], "Wand upgrades")
+    routes = {}
+    for island in ["FOREST", "TOWN"]:
+        mapping = constant(roster_source, island + "_OUTCOMES")
+        routes[f"@@{island}_ROUTES@@"] = table(["Form", "55%", "30%", "15%"],
+            [[link(key)] + [link(dest) for dest in destinations] for key, destinations in mapping.items()], f"{island.title()} transformations")
     stages_html = '<ol class="manual-stages">' + "".join('<li>' + ", ".join(link(k) for k in group) + '</li>' for group in stages) + '</ol>'
     cards = []
     for key, data in forms.items():
@@ -63,4 +110,5 @@ def render_reference():
             stats += f' · {data["price"]} gold'
         route = "; ".join(f'{link(dest)} {chance}%' for dest, chance in zip(outcomes[key], [55, 30, 15]))
         cards.append(f'<article class="panel text-panel manual-creature" id="creature-{key}"><header><img src="{uri}" alt="{esc(names[key])}" width="64" height="64"><h3>{esc(names[key])}</h3></header><p>{esc(roles[key])}</p><p class="manual-base-stats">{stats}</p><p>{route}.</p></article>')
-    return {"@@PACKS@@": packs_html, "@@STAGES@@": stages_html, "@@CREATURES@@": "\n".join(cards)}
+    return {"@@PACKS@@": packs_html, "@@STAGES@@": stages_html, "@@CREATURES@@": "\n".join(cards),
+            "@@JOURNEY@@": journey_html, "@@UPGRADES@@": upgrades_html, **routes}

@@ -23,9 +23,12 @@ func _capture() -> void:
 	ArtStyle.save_path = output_dir.path_join("art_style.cfg")
 	PackDeck.save_path = output_dir.path_join("pack_decks.cfg")
 	ArtStyle.set_style(ArtStyle.Style.PIXEL)
+	# This capture is a complete-interface reference, independent of player progress.
+	var audio_script := load("res://scripts/audio/alternate_audio.gd")
+	audio_script.save_path = output_dir.path_join("audio_mode.cfg")
 	game = load("res://main.tscn").instantiate()
-	root.add_child(game)
 	game.difficulty_progress_path = output_dir.path_join("difficulty.cfg")
+	root.add_child(game)
 	game.rng.seed = 20261120
 	await _frames(12)
 	game.unlocked_difficulty = Difficulty.ADEPT
@@ -57,9 +60,10 @@ func _capture() -> void:
 	game.player.offers.assign(["guardian", "archer", "pyromancer"])
 	game.player.locked.assign([false, true, false])
 	root.warp_mouse(Vector2(320, 680))
-	await _frames(48)
+	# Let the shop slide in and the whole four-row scroll finish unrolling.
+	await _frames(108)
 	await _shot("preparation")
-	print("MEDIA preparation frame=60")
+	print("MEDIA preparation frame=120")
 	await _frames(60)
 	game.start_combat()
 	if game.battle == null:
@@ -81,13 +85,13 @@ func _capture() -> void:
 					if foe.immune_t <= 0.0:
 						game.battle.cast(0, foe)
 						break
-				print("MEDIA shapeshift frame=360")
+				print("MEDIA shapeshift frame=420")
 			if frame == 480:
 				var targets: Array = game.battle.living(1)
 				if not targets.is_empty():
 					# Exercise the real death presentation without waiting for a duel end.
 					game.battle.damage(null, targets[0], 100000.0, "ability")
-					print("MEDIA exit frame=600")
+					print("MEDIA exit frame=660")
 		await _frames(1)
 	await _shot("combat")
 	print("Website media capture complete")

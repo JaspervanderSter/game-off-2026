@@ -1,9 +1,9 @@
-# Shapeshifter Duel - First Character Exploration
+# Shapeshifter Duel - Art Reference
 
-19 November 2026 · Working brief for 2D artists
+Current references checked on 29 November 2026. The exploration brief below dates from 19 November 2026; agree a current task before starting artwork.
 
 **[Open the visual brief with embedded animations](Artist%20Brief.html).**
-The HTML file contains its own images and videos, works offline, and can be shared as a single file. This note keeps the written brief available in the vault.
+For offline sharing, keep the HTML beside the published assets directory. This note preserves the original written exploration brief.
 
 ## The game
 

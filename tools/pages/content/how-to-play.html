@@ -1,191 +1,133 @@
-<header class="page-heading" id="top"><h1>Game rules</h1></header>
-<div class="manual-layout">
-<nav class="panel text-panel manual-contents" id="contents" aria-label="Guide shortcuts">
-  <h2>Shortcuts</h2>
-  <ol>
-    <li><a href="#basics">The idea of the game</a></li>
-    <li><a href="#screen">Reading the board</a></li>
-    <li><a href="#opening">Starting a duel</a></li>
-    <li><a href="#preparation">Placing your team</a></li>
-    <li><a href="#combat">Automatic combat</a></li>
-    <li><a href="#resolution">Rounds, hearts &amp; defeat</a></li>
-    <li><a href="#shop">Buying, locking &amp; selling</a></li>
-    <li><a href="#gold">All sources of gold</a></li>
-    <li><a href="#shapeshifting">Your first transformation</a></li>
-    <li><a href="#spell-effects">Allied &amp; enemy spell effects</a></li>
-    <li><a href="#timing">Charges, immunity &amp; upgrade</a></li>
-    <li><a href="#network">Transformation routes</a></li>
-    <li><a href="#merging">Merges, stars &amp; levels</a></li>
-    <li><a href="#creatures">All 24 creatures</a></li>
-    <li><a href="#example">A round, step by step</a></li>
-    <li><a href="#controls">Controls &amp; common questions</a></li>
+<header class="page-heading" id="top">
+  <p class="eyebrow">Player guide</p><h1>How to play</h1>
+  <p class="lead">Build a team. Let it fight. Change the battle by transforming creatures.</p>
+  <p class="review-date">Checked against the game on @@CHECKED@@.</p>
+</header>
+<section class="panel text-panel first-duel" id="basics">
+  <h2>Your first duel</h2>
+  <ol id="example">
+    <li>Tap the <strong>island medallion</strong> below the title, then the Hunter on the map.</li>
+    <li>Choose a team. Drag durable fighters in front and ranged fighters behind.</li>
+    <li>Press the <strong>sword-and-wand button</strong> or <kbd>Space</kbd>. Creatures fight automatically.</li>
+    <li>Each surviving enemy costs the loser <strong>half a heart</strong>. Win the duel to reveal the next opponent.</li>
   </ol>
-  <a href="#top">Back to top ↑</a>
-</nav>
+  <p>The first duel needs no spells or shopping. Later opponents introduce them one at a time. Your map progress is saved on this device.</p>
+</section>
+<div class="manual-layout">
+<details class="panel manual-contents" id="contents">
+  <summary>Guide sections</summary>
+  <nav aria-label="Guide sections"><ol>
+    <li><a href="#opening">The journey</a></li>
+    <li><a href="#screen">Board &amp; controls</a></li>
+    <li><a href="#combat">Combat &amp; results</a></li>
+    <li><a href="#shop">Shop &amp; gold</a></li>
+    <li><a href="#shapeshifting">Transformations &amp; upgrades</a></li>
+    <li><a href="#merging">Merging</a></li>
+    <li><a href="#creatures">Creature reference</a></li>
+    <li><a href="#controls">Common questions</a></li>
+  </ol></nav>
+</details>
 <div class="manual-chapters">
-<section class="content-section" id="basics">
-  <h2>01 · The idea of the game</h2>
-  <p>Build a team and face an AI wizard. Creatures move and attack automatically; you influence combat by transforming allies or enemies.</p>
-  <p>Each <strong>round</strong> has three phases: preparation, combat and results. A <strong>duel</strong> lasts several rounds, until one wizard loses all ten hearts.</p>
+<section class="content-section" id="opening">
+  <h2>The journey</h2>
+  <p>Face <strong>15 opponents on three islands</strong>: Forest, Town and Magic School. Victory opens the next encounter; a new duel starts with a fresh team and economy. Beaten opponents can be replayed.</p>
+  <p>You start with <strong>3 / 6 / 10 hearts</strong> by island. Opponents usually match that capacity; the Hunter has just one heart. Difficulty follows the journey.</p>
+  <details class="reference-details"><summary>When each mechanic appears</summary>@@JOURNEY@@</details>
+  <details class="reference-details"><summary>Starting teams by island</summary>
+    <p>Usually choose one of three teams. Creatures are free; bonus gold is added to the first round's income once the shop exists. The Thief supplies a fixed team for the merge lesson.</p>@@PACKS@@
+  </details>
 </section>
 <section class="content-section" id="screen">
-  <h2>02 · Reading the board</h2>
-  <figure class="guide-shot"><img src="@@BOARD@@" alt="Preparation screen: enemy team above your team, reserve below, shop on the right"><figcaption>Blue: your team. Red: the opponent. Reserve below; shop on the right.</figcaption></figure>
-  <ul>
-    <li><strong>Hearts:</strong> wizard health; half-filled hearts count as 0.5.</li>
-    <li><strong>Gold:</strong> buys creatures, rerolls and the recharge upgrade.</li>
-    <li><strong>Purple orbs:</strong> spell charges; the arc shows recharge.</li>
-    <li><strong>Gold stars:</strong> permanent merge rank. Small circles show merge progress on hover or a compatible drag.</li>
-    <li><strong>White dashed ring:</strong> transformation immunity.</li>
-    <li><strong>Status pips:</strong> green rim for positive effects, red for negative.</li>
-    <li><strong>Round strip:</strong> current round and recent results; grey means a draw.</li>
-  </ul>
-  <p>Hover a creature for stats and transformation outcomes. The cast preview is cyan for allies, violet for enemies and grey when unavailable.</p>
-</section>
-<section class="content-section" id="opening">
-  <h2>03 · Starting a duel</h2>
-  <p>Choose a difficulty: Apprentice → Adept → Archmage. Each victory unlocks the next difficulty. The AI follows the same rules and resources; harder opponents make better decisions.</p>
-  <p>Choose one of three starting packs. Its creatures are free and start on the board. Bonus gold is added once to the first round’s 3 gold.</p>
-  @@PACKS@@
-  <p>Packs come from separate shuffled decks for each wizard, saved locally. No pack repeats within nine offered cards; then the deck reshuffles.</p>
-</section>
-<section class="content-section" id="preparation">
-  <h2>04 · Placing your team</h2>
-  <p>The board is 8 × 6 cells. Place up to <strong>six creatures</strong> in the bottom three rows; keep six more in reserve. Reserve creatures do not fight.</p>
-  <p>Drag to move or swap creatures. A compatible drop merges them. Put durable fighters in front and fragile ranged fighters behind. Cells set starting positions; movement is continuous during combat.</p>
-  <p>Both wizards prepare simultaneously. Combat waits until the opponent finishes its actions.</p>
+  <h2>Board &amp; controls</h2>
+  <figure class="guide-shot"><img src="@@BOARD@@" alt="Current preparation interface: hearts and charges on the left, teams in the centre, reserve below, shop and wand upgrades on the right"><figcaption>The complete interface. Early encounters show only the controls introduced so far.</figcaption></figure>
+  <p><strong>Blue bases:</strong> yours. <strong>Red:</strong> the opponent's. Hearts show wizard health; purple crystals show spell charges. Gold stars mark merge rank; the white dashed ring marks transformation immunity.</p>
+  <div id="preparation"><p>Place up to <strong>six creatures</strong> in the bottom three rows of the 8 × 6 board; six more fit in reserve. Reserve creatures do not fight. Drag to move, swap or merge.</p></div>
+  <div class="manual-table" tabindex="0" role="region" aria-label="Mouse and touch controls"><table>
+    <thead><tr><th>Action</th><th>Mouse</th><th>Touch</th></tr></thead><tbody>
+    <tr><th scope="row">Inspect</th><td>Hover a creature or upgrade</td><td>Tap the loupe, then a team card, creature, offer or upgrade during team choice or preparation</td></tr>
+    <tr><th scope="row">Buy</th><td>Click-release an offer, or drag it to a valid slot</td><td>Tap an offer, or drag it to a valid slot</td></tr>
+    <tr><th scope="row">Move / merge</th><td colspan="2">Drag between board and reserve slots</td></tr>
+    <tr><th scope="row">Sell</th><td colspan="2">Drag an owned creature onto the shop</td></tr>
+    <tr><th scope="row">Lock</th><td>Right-click an offer or click its padlock</td><td>Tap its padlock</td></tr>
+    <tr><th scope="row">Cast</th><td>Click a living creature during combat</td><td>Tap a living creature during combat</td></tr>
+    <tr><th scope="row">Map camera</th><td>Wheel to zoom; drag to pan</td><td>Pinch to zoom; drag to pan</td></tr>
+    </tbody></table></div>
+  <p>The loupe inspects one subject per activation; its card stays visible until dismissed. It is unavailable during combat.</p>
 </section>
 <section class="content-section" id="combat">
-  <h2>05 · Automatic combat</h2>
-  <p>Press the crossed swords or Space. Creatures move into range and attack automatically, usually targeting the nearest enemy. Some have special targeting. Shopping and placement stop during combat.</p>
-  <ul>
-    <li><strong>Health:</strong> damage a creature can survive.</li>
-    <li><strong>Damage:</strong> strength of a basic attack.</li>
-    <li><strong>Attack interval:</strong> seconds between attacks; lower is faster.</li>
-    <li><strong>Range / speed:</strong> measured in cells / cells per second.</li>
-    <li><strong>Armour:</strong> reduces damage by its percentage, capped at 85%. Crossbow bolts and heavy fireballs ignore it.</li>
-  </ul>
-  <p>At 45 seconds, <strong>frenzy</strong> adds 20% damage, attack speed and movement speed to both teams. It rises by 20 percentage points every three seconds, up to 100%. Spell recharge is unaffected. Combat ends by 60 seconds.</p>
-</section>
-<section class="content-section" id="resolution">
-  <h2>06 · Rounds, hearts &amp; defeat</h2>
-  <p>The eliminated team loses. Each enemy survivor costs the losing wizard <strong>half a heart</strong>, regardless of stars or health. Three survivors cost 1.5 hearts. Mutual elimination or timeout is a draw: no damage.</p>
-  <p>At zero hearts, the duel ends. Otherwise, prepare for another round:</p>
-  <ul>
-    <li><strong>Reset:</strong> health, combat forms, temporary levels and statuses.</li>
-    <li><strong>Keep:</strong> purchased creatures, placement, stars, gold and recharge upgrade.</li>
-  </ul>
-  <p>A new duel resets the team and economy. Unlocked difficulties remain saved.</p>
+  <h2>Combat &amp; results</h2>
+  <p>Press the sword-and-wand button or <kbd>Space</kbd>. Combat waits for the opponent to finish preparing. Creatures move and attack automatically; shopping and placement stop.</p>
+  <div id="resolution"><p>Each enemy survivor costs the losing wizard <strong>0.5 hearts</strong>. Mutual elimination or a 60-second timeout is a draw, with no heart loss. At zero hearts, the duel ends.</p></div>
+  <p>Between rounds, health, transformed forms, temporary levels and statuses reset. Your recruited team, placement, stars, gold and wand upgrades remain.</p>
+  <p>After defeat, the circular-arrow portrait retries that opponent. The island medallion returns to the map. During a replay, the small island button or <kbd>Esc</kbd> lets you leave after confirmation.</p>
+  <details class="reference-details"><summary>Combat details</summary>
+    <p>Lower attack intervals mean faster attacks. Armour reduces damage, capped at 85%; crossbow bolts and heavy fireballs ignore it.</p>
+    <p>From the King, frenzy starts at 45 seconds: damage, attack speed and movement speed increase by 20%, then another 20 percentage points every three seconds, up to 100%. Spell recharge is unchanged.</p>
+  </details>
 </section>
 <section class="content-section" id="shop">
-  <h2>07 · Buying, locking &amp; selling</h2>
-  <p>Three fantasy fighters are offered each round, costing 1–3 gold. Each offer can be bought once. Animals only appear through transformations.</p>
-  <ul>
-    <li><strong>Buy:</strong> click and release to send an offer to reserve, or drag directly to a board cell, reserve slot or merge target. Invalid drops cost nothing.</li>
-    <li><strong>Reroll — 1 gold:</strong> replaces unlocked slots, including purchased slots. Costs nothing if all slots are locked.</li>
-    <li><strong>Lock:</strong> right-click an offer. It stays across rerolls and rounds until unlocked or bought.</li>
-    <li><strong>Sell:</strong> drag an owned creature onto the shop. Refund equals the total purchase value of its combined copies.</li>
-  </ul>
-  <p>A click purchase needs a free reserve slot. With a full reserve, direct board or merge drops can still work. Buying never merges automatically.</p>
-</section>
-<section class="content-section" id="gold">
-  <h2>08 · All sources of gold</h2>
-  <ul>
-    <li><strong>Round income:</strong> 3, 4, 5… gold. Unspent gold carries over.</li>
-    <li><strong>Starting pack:</strong> one-time bonus shown above.</li>
-    <li><strong>Peasant harvest:</strong> each fielded Peasant produces 1 / 2 / 4 / 8 gold at 0 / 1 / 2 / 3 stars when combat starts. Reserve Peasants produce nothing.</li>
-    <li><strong>Loss compensation:</strong> 1 gold per whole heart lost, only if the wizard survives. Half-hearts accumulate across rounds; draws and lethal results grant none.</li>
-    <li><strong>Sales:</strong> recover the purchase value of sold copies.</li>
-  </ul>
+  <h2>Shop &amp; gold</h2>
+  <p>The Lumberjack introduces buying and selling. Three fighters cost <strong>1–3 gold</strong> each; animals enter through transformations. Click-release or tap to buy into reserve, or drag directly to the board or a merge target. Invalid drops spend nothing.</p>
+  <p>The Merchant adds <strong>reroll for 1 gold</strong> and padlocks. Locked offers survive rerolls and new rounds until bought or unlocked. Selling refunds the combined copies' purchase value.</p>
+  <details class="reference-details" id="gold"><summary>Where gold comes from</summary>
+    <ul>
+      <li><strong>Round income:</strong> 3, 4, 5… gold; unspent gold carries over.</li>
+      <li><strong>Starting team:</strong> its one-time bonus.</li>
+      <li><strong>Peasant harvest, from the Innkeeper:</strong> 1 / 2 / 4 / 8 gold at 0 / 1 / 2 / 3 stars when combat starts. Reserve Peasants give none.</li>
+      <li><strong>Loss compensation, once the shop exists:</strong> 1 gold per whole heart lost if you survive. Half-hearts accumulate; draws and lethal losses give none.</li>
+      <li><strong>Sales:</strong> recover the value of sold copies.</li>
+    </ul>
+  </details>
 </section>
 <section class="content-section" id="shapeshifting">
-  <h2>09 · Your first transformation</h2>
-  <p>During combat, left-click or tap a living ally or enemy. You need a spell charge and a target without transformation immunity. Invalid casts spend nothing.</p>
-  <p>You choose the target, not the result. Hover shows three outcomes with <strong>55% / 30% / 15%</strong> chances. Outcomes depend on the target’s current form.</p>
-  <p>Example: Shield Guardian → Turtle 55%, Deer 30%, Rabbit 15%. Ownership and permanent stars stay unchanged.</p>
-</section>
-<section class="content-section" id="spell-effects">
-  <h2>10 · Allied &amp; enemy spell effects</h2>
-  <p>Both casts change form and preserve remaining health percentage.</p>
-  <ul>
-    <li><strong>Ally:</strong> +1 temporary level, heal 10% of new maximum health, ready the basic attack and remove negative statuses.</li>
-    <li><strong>Enemy:</strong> reset temporary level to one and stun for three seconds. Keep statuses and basic attack cooldown; their timers continue.</li>
-  </ul>
-  <p>A creature at 40% health reaches 50% after the allied heal. A hex can leave an enemy with a stronger form once the stun ends.</p>
-  <h3>Ability timing</h3>
-  <p>Ability cooldowns carry across forms. Transforming a Pyromancer or Frost Mage during its one-second channel cancels that spell and starts its cooldown. Launched fireballs and active blizzards continue.</p>
-  <h3>Allied entry effects</h3>
-  <p><strong>Rabbit:</strong> leap ready immediately. <strong>Skunk:</strong> enemies within 2.5 cells flee for two seconds at 130% speed, interrupting attacks and abilities. These benefits only trigger on allied casts.</p>
-  <h3>Status effects</h3>
-  <ul>
-    <li><strong>Poison / burn:</strong> damage over time, reduced by armour.</li>
-    <li><strong>Chill:</strong> −50% movement and attack speed.</li>
-    <li><strong>Exposed:</strong> −30 armour points for four seconds, minimum zero.</li>
-    <li><strong>Dazzled:</strong> attack interval ×1.8 for four seconds; movement unchanged.</li>
-    <li><strong>Inspired:</strong> +35% basic attack speed for three seconds.</li>
-    <li><strong>Regeneration:</strong> +5 health per second near a Deer.</li>
-  </ul>
-  <p>Repeated matching statuses refresh duration and retain the stronger value rather than stacking. Overlapping blizzards apply only the strongest storm. An ongoing enemy effect can reapply after a cleanse.</p>
-</section>
-<section class="content-section" id="timing">
-  <h2>11 · Charges, immunity &amp; upgrade</h2>
-  <ul>
-    <li><strong>Charges:</strong> start each fight with one; recharge one every three seconds; store up to three.</li>
-    <li><strong>Immunity:</strong> a transformed creature cannot be transformed again by either wizard for three seconds.</li>
-    <li><strong>Upgrade — 4 gold:</strong> buy once per duel during preparation. Recharge becomes 2.4 seconds; immunity stays three seconds.</li>
-  </ul>
-</section>
-<section class="content-section" id="network">
-  <h2>12 · Transformation routes</h2>
-  <p>Each form leads to the three forms in the next group; group eight returns to group one. These are routes, not power tiers.</p>
-  @@STAGES@@
-  <p>The shortest return to a previous form takes eight casts, at least 21 seconds from first to last. Exact outcomes and chances appear below.</p>
+  <h2>Transformations &amp; upgrades</h2>
+  <p>The Druid introduces allied transformations; the Swamp Witch adds enemy hexes. During combat, click or tap a living target. A cast needs a charge and a target without immunity; invalid casts spend nothing.</p>
+  <p>You choose the target, not its new form. Its three outcomes have <strong>55% / 30% / 15%</strong> chances and depend on the island. Inspect before combat to plan.</p>
+  <div id="spell-effects"><ul>
+    <li><strong>Ally:</strong> +1 temporary level, heal 10% of new maximum health, ready its basic attack and cleanse negative statuses.</li>
+    <li><strong>Enemy:</strong> reset temporary level to one and stun for three seconds. A stronger new form can still emerge after the stun.</li>
+  </ul></div>
+  <div id="timing"><p>Both preserve remaining health percentage and permanent stars. Normally start with one charge, recharge every three seconds and store up to three. Every transformed creature gains three seconds of immunity to either wizard.</p></div>
+  <details class="reference-details"><summary>The four wand upgrades</summary><p>Introduced at the Magic School; buy during preparation. They last for this duel only.</p>@@UPGRADES@@</details>
+  <details class="reference-details" id="network"><summary>Transformation routes by island</summary>
+    <p>Each row lists outcomes in probability order: 55%, 30%, 15%. Forest and Town have their own closed networks.</p>
+    <h3>Forest</h3>@@FOREST_ROUTES@@
+    <h3>Town</h3>@@TOWN_ROUTES@@
+    <h3>Magic School</h3><p>All 24 forms follow this eight-group cycle; group eight returns to group one. Groups are routes, not power tiers. Each creature's exact chances are below.</p>@@STAGES@@
+  </details>
+  <details class="reference-details"><summary>Abilities &amp; status details</summary>
+    <p>Ability cooldowns carry across forms. Transforming a channeling fire or frost mage cancels that spell and starts its cooldown; launched projectiles and active blizzards continue. Enemy hexes keep statuses and basic attack cooldown.</p>
+    <p>From the Archdruid, allied entry into Rabbit readies its leap; Skunk makes enemies within 2.5 cells flee for two seconds at 130% speed.</p>
+    <p>Poison and burn deal damage over time. Chill halves movement and attack speed; exposed removes 30 armour points; dazzled multiplies attack interval by 1.8. Matching statuses refresh instead of stacking, retaining the stronger value.</p>
+  </details>
 </section>
 <section class="content-section" id="merging">
-  <h2>13 · Merges, stars &amp; levels</h2>
-  <p>Drag matching forms of the same star rank together during preparation. <strong>Two copies:</strong> partial progress, no stat bonus. <strong>Three copies:</strong> one creature with an extra star.</p>
-  <p>Ranks cost 3 / 9 / 27 original copies and cap at three stars. The recipient keeps its position. Merging two partial pairs leaves one unused source copy.</p>
-  <ul>
-    <li><strong>Stars:</strong> multiply health and basic damage by 1 / 1.8 / 3.24 / 5.832. Persist between rounds.</li>
-    <li><strong>Temporary levels:</strong> +20% base health and basic damage per level above one. Reset between fights or on an enemy hex.</li>
-  </ul>
-  <p>Both bonuses multiply together. They do not increase range, speed or armour. Most ability values stay fixed; cleave, charge, fireball and burn damage scale with stars and levels.</p>
-  <p><strong>Crossbow chains:</strong> up to 1 / 3 / 5 / 5 targets by star rank; each bounce retains 70% damage. Parrying one hit does not stop the chain.</p>
+  <h2>Merging</h2>
+  <p>From the Thief, drag identical forms of the same star rank together. <strong>Two copies</strong> show partial progress with no stat bonus; <strong>three</strong> produce an extra star. Gold highlights mark compatible targets.</p>
+  <p>Stars persist between rounds; temporary levels gained through allied transformations do not.</p>
+  <details class="reference-details"><summary>Scaling &amp; merge details</summary>
+    <p>One / two / three stars require 3 / 9 / 27 original copies and multiply health and basic damage by 1.8 / 3.24 / 5.832. Each temporary level above one adds 20% base health and basic damage; both bonuses multiply together.</p>
+    <p>The recipient keeps its position. Combining two partial pairs leaves one source copy. Range, speed and armour do not scale. Most abilities stay fixed; cleave, charge, fireball and burn damage scale.</p>
+    <p>Crossbow chains hit up to 1 / 3 / 5 / 5 targets by star rank; each bounce retains 70% damage. Parrying a hit does not stop the chain.</p>
+  </details>
 </section>
 <section class="content-section" id="creatures">
-  <h2>14 · All 24 creatures</h2>
-  <p>Base stats before stars, temporary levels, statuses and frenzy. Attack interval is in seconds; range in cells; speed in cells/second. Linked outcomes show transformation chances.</p>
-  <div class="manual-roster">@@CREATURES@@</div>
-</section>
-<section class="content-section" id="example">
-  <h2>15 · A round, step by step</h2>
-  <ol>
-    <li>Choose a difficulty and starting pack.</li>
-    <li>Buy creatures and place up to six on the board.</li>
-    <li>Press the crossed swords or Space.</li>
-    <li>During combat, inspect targets and cast transformations.</li>
-    <li>Resolve the result: each enemy survivor costs the loser half a heart.</li>
-    <li>If both wizards survive, collect income and prepare again.</li>
-  </ol>
+  <h2>Creature reference</h2>
+  <p>Use the <a href="design/character_pngs/Character%20Guide.html">illustrated character guide</a> for roles and appearances. Below: base stats and <strong>Magic School</strong> outcomes. Earlier islands use the routes above.</p>
+  <details class="reference-details"><summary>All 24 creatures: stats &amp; outcomes</summary>
+    <p>Before stars, levels, statuses or frenzy. Interval: seconds; range: cells; speed: cells/second.</p>
+    <div class="manual-roster">@@CREATURES@@</div>
+  </details>
 </section>
 <section class="content-section" id="controls">
-  <h2>16 · Controls &amp; common questions</h2>
+  <h2>Common questions</h2>
   <dl class="manual-controls">
-    <div><dt>Difficulty / pack</dt><dd>Click a hat / pack. Difficulty also accepts 1 / 2 / 3.</dd></div>
-    <div><dt>Inspect</dt><dd>Hover a creature.</dd></div>
-    <div><dt>Buy</dt><dd>Click-release an offer or drag it to a valid destination.</dd></div>
-    <div><dt>Move / swap / merge</dt><dd>Drag between board and reserve slots.</dd></div>
-    <div><dt>Sell</dt><dd>Drag onto the shop.</dd></div>
-    <div><dt>Lock / unlock</dt><dd>Right-click an offer.</dd></div>
-    <div><dt>Start combat</dt><dd>Crossed swords or Space.</dd></div>
-    <div><dt>Transform</dt><dd>Left-click / tap a living combat creature.</dd></div>
-    <div><dt>Fullscreen</dt><dd>Alt+Enter.</dd></div>
-    <div><dt>Art style</dt><dd>Ctrl+Shift+P.</dd></div>
-    <div><dt>Performance display</dt><dd>Shift+F8. In a browser, click the game first.</dd></div>
+    <div><dt>Missing a control?</dt><dd>Shop: Lumberjack. Locks and rerolls: Merchant. Merges: Thief. Upgrades: Magic School.</dd></div>
+    <div><dt>Cannot buy?</dt><dd>Check gold, reserve space and the six-creature limit. With a full reserve, a direct board or merge drop may still work.</dd></div>
+    <div><dt>Cannot cast?</dt><dd>Check the mechanic is unlocked, combat is active, a charge is ready and the target is not immune.</dd></div>
+    <div><dt>Form disappeared?</dt><dd>Transformations reset after each fight; recruited forms return.</dd></div>
+    <div><dt>Keyboard</dt><dd><kbd>Space</kbd>: fight. <kbd>Alt</kbd>+<kbd>Enter</kbd>: desktop fullscreen. <kbd>Esc</kbd>: map to title, or leave a replay. Map choices also accept Tab / arrows and Enter.</dd></div>
   </dl>
-  <p><strong>Cannot buy?</strong> Check gold, reserve space and the six-creature field limit.</p>
-  <p><strong>Cannot cast?</strong> Check charges, target immunity and whether combat is active.</p>
-  <p><strong>Transformation disappeared?</strong> Forms reset after each fight; purchased creatures return.</p>
-  <p class="related-links"><a href="#contents">Back to shortcuts ↑</a> · <a href="index.html">Project resources</a></p>
+  <p class="related-links"><a href="#top">Back to the start</a> · <a href="index.html">Project resources</a></p>
 </section>
 </div></div>

@@ -134,14 +134,12 @@
 	preview it, seek, define segments or replace its audio. Select a configuration
 	JSON to edit the game's track bindings and preview transitions. Save, then return
 	to the game window to reload. New files appear automatically.</p>
-	<p>For Shapeshifters Duel on Windows, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>
-	opens Default / Custom. A fresh Windows build starts in Custom and remembers
-	your choice across restarts. In Tuning Fork, open the game folder: SFX and Music
-	automatically edit <code>custom/sfx</code> and <code>custom/music</code>, with no
-	folder or mode selector. The complete map ambience
-	reference is 160 seconds: day at 0, golden mist at 40, dusk at 80, night at 120.
-	Replace the whole loop freely. Default and Web playback stay unchanged.
-	Read <code>AUDIO_WORKSPACE.md</code> beside the game executable for details.</p>
+	<p>For Shapeshifter Duel, both tabs edit <code>custom/</code> automatically.
+	Windows starts in Custom; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> switches
+	modes and remembers your choice. Editor runs start in Default without a saved
+	preference. The map sky loops every 160 seconds; recordings of another length
+	are fitted by playback speed. Web plays packed custom audio; local edits need
+	a new Web export. Read <code>AUDIO_WORKSPACE.md</code> beside the game for details.</p>
 	<p class="note">Keep <code>oggenc.exe</code> beside <code>TuningFork.exe</code>:
 	it converts dropped WAV files to OGG. Mixing groups (effects, ui, ambience…) are
 	the last entry of the event list.</p>

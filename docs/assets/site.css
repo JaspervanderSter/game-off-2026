@@ -140,6 +140,19 @@ figcaption, .caption { margin-top: 10px; }
 .manual-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px; align-items: start; }
 .manual-contents { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px; }
 .manual-contents h2 { font-size: 26px; }
+.review-date { color: var(--muted); font-size: 13px; }
+.first-duel { margin-bottom: 32px; }
+.first-duel li { margin-bottom: 8px; }
+.manual-contents > summary { color: var(--gold); font: normal 23px/1.3 Georgia, serif; }
+.manual-contents[open] > summary { margin-bottom: 18px; }
+.reference-details { padding: 14px 18px; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; background: #23243666; }
+.reference-details > summary { color: var(--purple); font-weight: 600; }
+.reference-details[open] > summary { margin-bottom: 12px; }
+.reference-details p:last-child { margin-bottom: 0; }
+.manual-creature, .manual-table, .guide-page article { overflow-wrap: anywhere; }
+.guide-page .character-reference { grid-column: 2; margin: 0; font-size: 14px; }
+.site-nav a[aria-current="page"] { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .manual-contents ol { padding-left: 22px; margin: 0 0 20px; }
 .manual-contents li { margin: 0 0 7px; font-size: 14px; line-height: 1.45; }
 .manual-chapters { min-width: 0; }
@@ -234,7 +247,7 @@ button[aria-pressed=true] { background: #64478e; color: #fff7ea; border-color: #
 .arrow { color: var(--gold); font-size: 30px; }
 .sample p { margin: 0; font-size: 15px; }
 .motion-card { overflow: hidden; }
-.motion-card video { display: block; width: 100%; aspect-ratio: 592/448; object-fit: contain; background: var(--night); }
+.motion-card video { display: block; width: 100%; aspect-ratio: 776/608; object-fit: contain; background: var(--night); }
 .motion-card .copy { padding: 22px; }
 .motion-card p { font-size: 15px; margin: 0; }
 .motion-card h3 { font-size: 21px; }

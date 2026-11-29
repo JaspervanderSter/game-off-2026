@@ -81,16 +81,17 @@ The resources homepage, `docs/index.html`, is maintained directly.
 
 ## Build the player and audio pages
 
-The complete guide is the single rules document, with section shortcuts. Its
-teaching order remains under exploration; progression hypotheses stay in
-`docs/reflections/`. `player_reference.py` reads live creature data and character
-names to embed packs, compact base statistics and transformation outcomes, with
-short role summaries maintained in that builder.
+The player guide starts with a short first duel, then keeps detailed references
+in native disclosures. Contents open on desktop and stay folded on mobile.
+`player_reference.py` reads creature, opponent, ruleset and upgrade constants to
+embed each island's teams and routes, journey unlocks, upgrade prices and base
+statistics. Short role summaries remain maintained in that builder.
 The guide's screenshot and 24 small creature illustrations are embedded for
 standalone reading. There is no duplicate game card in its body.
 
 ```powershell
 python tools/pages/build_resources.py
+python tools/pages/check_pages.py
 ```
 
 This generates `docs/how-to-play.html`, `docs/audio.html`,
@@ -99,6 +100,13 @@ This generates `docs/how-to-play.html`, `docs/audio.html`,
 reuses `tools/tuning_fork/guide/Getting started.html`, adapting the website framing
 and the event-selection step for collaborators working on existing sounds.
 Keep the original tutorial as the source for the five-step workflow.
+
+The review date in `page_theme.py` records an actual editorial check, not each
+build's date. Update it only after reviewing the content. `docs/assets/site.js`
+is embedded by the builders for standalone use; it opens folded references when
+following direct creature links. The character guide links back to these stats.
+The art page keeps the original November exploration request folded and labelled
+as historical context, separately from refreshed artwork and recordings.
 
 All four pages use `page_theme.py`, embed the shared theme for standalone use,
 and refresh the homepage's versioned local links. The game's itch.io page is the

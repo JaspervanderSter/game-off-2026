@@ -32,11 +32,11 @@ def encode(capture):
             token = image.convert("RGBA").resize((256, 256), Image.Resampling.NEAREST)
             atlas.paste(token, ((i % 6) * 256, (i // 6) * 256))
     atlas.save(ASSETS / "roster_tokens.png")
-    clips = {"gameplay": (0, 17), "motion": (3, 3),
-             "shapeshift": (5.9, 3), "exit": (9.85, 3)}
+    clips = {"gameplay": (0, 18), "motion": (4, 3),
+             "shapeshift": (6.9, 3), "exit": (10.85, 3)}
     for name, (start, duration) in clips.items():
         output = ASSETS / f"{name}.mp4"
-        filters = "fps=30" if name == "gameplay" else "crop=656:520:312:42,fps=30"
+        filters = "fps=30" if name == "gameplay" else "crop=776:608:176:32,fps=30"
         run("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", start,
             "-i", capture / "gameplay.avi", "-t", duration, "-vf", filters,
             "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
@@ -58,6 +58,8 @@ def main():
         capture = args.from_capture or work
         if not args.from_capture:
             env = dict(os.environ, APPDATA=str(work), LOCALAPPDATA=str(work))
+            # Runtime script launches otherwise reuse previously imported sprites.
+            run(args.godot, "--headless", "--editor", "--path", PROJECT, "--import", env=env)
             base = [args.godot, "--path", PROJECT, "--minimized", "--audio-driver", "Dummy"]
             run(*base, "--script", "res://tools/export_character_pngs.gd", env=env)
             run(*base, "--write-movie", work / "gameplay.avi", "--fixed-fps", "60",

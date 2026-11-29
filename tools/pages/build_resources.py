@@ -3,7 +3,7 @@ from pathlib import Path
 import base64
 import re
 
-from page_theme import refresh_homepage, stylesheet
+from page_theme import REVIEWED, navigation, page_script, refresh_homepage, stylesheet
 from itch_card import ITCH, render_itch_card
 from player_reference import render_reference
 
@@ -14,17 +14,14 @@ DOCS = ROOT / "docs"
 
 def write_page(filename, title, body, body_class="document-page"):
     body = body.replace("@@ITCH_CARD@@", render_itch_card())
+    body = body.replace("@@CHECKED@@", REVIEWED)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shapeshifter Duel - {title}</title>
 {stylesheet("assets/site.css")}
 </head><body class="{body_class}">
-<nav class="site-nav" aria-label="Site navigation">
-<a class="brand" href="index.html">Shapeshifter Duel</a>
-<a href="how-to-play.html">Game rules</a><a href="audio.html">Sound &amp; music</a>
-<a class="itch-link" href="{ITCH}">Play on itch.io</a>
-</nav><main>{body}</main></body></html>'''
+{navigation()}<main>{body}</main>{page_script()}</body></html>'''
     (DOCS / filename).write_text(page, encoding="utf-8")
     print(f"Built {filename}")
 

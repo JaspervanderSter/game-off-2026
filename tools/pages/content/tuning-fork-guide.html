@@ -1,121 +1,92 @@
-<header class="page-heading">
-  <p class="eyebrow">Audio contributor handbook</p>
-  <h1>Tuning Fork: complete guide</h1>
-  <p class="lead">Replace and tune sound effects, music and world map ambience, then hear your work in Shapeshifter Duel without rebuilding the game.</p>
-  <p>New here? Start with the <a href="tuning-fork.html">five-step quick start</a>. This guide explains the full workflow and the settings you will use along the way.</p>
+<header class="page-heading" id="top">
+  <p class="eyebrow">Audio contributor handbook</p><h1>Tuning Fork: complete guide</h1>
+  <p class="lead">Replace sounds, tune the mix, then hear your changes in the running Windows game.</p>
+  <p>Start with the <a href="tuning-fork.html">five-step quick start</a>. This page is the reference.</p>
+  <p class="review-date">Checked on @@CHECKED@@.</p>
 </header>
 <div class="manual-layout">
-  <nav class="manual-contents panel" aria-label="Guide contents">
-    <h2>Contents</h2>
-    <ol>
-      <li><a href="#setup">Download and open the project</a></li>
-      <li><a href="#sfx">Edit sound effects</a></li>
-      <li><a href="#groups">Mixing groups</a></li>
-      <li><a href="#music">Edit music and transitions</a></li>
-      <li><a href="#ambience">World map ambience</a></li>
-      <li><a href="#save">Save and test in the game</a></li>
-      <li><a href="#share">Share your changes</a></li>
-      <li><a href="#troubleshooting">Troubleshooting</a></li>
-    </ol>
-  </nav>
-  <div class="manual-chapters">
-    <section id="setup" class="content-section">
-      <h2>1. Download and open the project</h2>
-      <ol>
-        <li>Download <strong>ShapeshiftersDuel-Windows.zip</strong> and <strong>TuningFork-Windows.zip</strong> from <a href="https://spacemonkeyc.itch.io/shapeshifter-duel#download">itch.io</a>. Extract both archives fully.</li>
-        <li>Start <code>ShapeshiftersDuel.exe</code> and <code>TuningFork.exe</code>. Keep the files supplied beside each executable, including Tuning Fork's WAV encoder.</li>
-        <li>In Tuning Fork, choose the game from the project list or use <strong>Open a game folder</strong>. Select the folder containing the game executable and <code>tuning_fork.json</code>.</li>
-        <li>Choose <strong>SFX</strong> or <strong>Music</strong>. The game configuration automatically opens <code>custom/sfx/</code> and <code>custom/music/</code>; there is no folder or Default / Custom selector inside Tuning Fork.</li>
-      </ol>
-      <p>A fresh Windows game starts in <strong>Custom</strong>. If you have changed that preference before, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> in the game and select Custom. The game remembers this choice across restarts. Default plays the original audio, including the procedural map ambience.</p>
-      <p>With a source checkout, open <code>prototypes/prototype_02/</code> in Tuning Fork and run its <code>project.godot</code> in Godot 4.7. On Windows, select Custom in the game: editor runs start in Default when no preference exists.</p>
-      <p class="callout">Use the Windows game or a Windows editor run for local audio iteration. The itch.io browser game cannot load your local changes.</p>
-    </section>
-    <section id="sfx" class="content-section">
-      <h2>2. Edit sound effects</h2>
-      <p>An event is a named sound the game can trigger. In <strong>SFX</strong>, filter the list by path, then select an existing event. Its description explains its purpose. Changing an existing event is the quickest way to hear your contribution in context.</p>
-      <h3>Files and preview</h3>
-      <p>Each waveform card is a take. Click a card to audition that file, or use Play, <kbd>Space</kbd> or a double-click on an event to hear its normal playback rules. Auto-play previews slider changes. Stop or <kbd>Esc</kbd> ends a looping preview.</p>
-      <p>Drop WAV or OGG files into the SFX window, or use the add-file card, to add takes to the selected event. WAV is converted to OGG. Adding a take keeps the existing takes: to replace the sound completely, remove the unwanted files with their bin buttons too. File operations take effect on disk immediately; back up files before replacing them.</p>
-      <h3>Settings you can tune</h3>
-      <dl class="manual-controls">
-        <div><dt>Volume / volume jitter</dt><dd>Set the level in decibels and the random variation around it. Start with small changes and compare against nearby events.</dd></div>
-        <div><dt>Pitch / pitch jitter</dt><dd>Set playback speed and pitch, with optional random variation. A pitch of 1 preserves the recording; 2 plays an octave higher and twice as fast.</dd></div>
-        <div><dt>Cooldown</dt><dd>The minimum delay in milliseconds between plays of this event. Triggers inside the delay are skipped.</dd></div>
-        <div><dt>Pick / shuffle refill</dt><dd>Random chooses a take on each play; shuffle deals through a pool. Refill controls when that pool resets; 0 uses all takes.</dd></div>
-        <div><dt>Loop</dt><dd>Repeat until stopped. Variation and repeat-delay controls that do not apply to loops are disabled.</dd></div>
-        <div><dt>Protected</dt><dd>Give the event a voice that other sounds cannot steal.</dd></div>
-        <div><dt>Group</dt><dd>Choose the mixing group. Its volume also affects the preview.</dd></div>
-        <div><dt>Files from</dt><dd>Borrow another event's takes while keeping this event's own settings. Follow the displayed link to edit the original takes.</dd></div>
-      </dl>
-      <p>Hover settings for tooltips and use a reset arrow to restore that setting's default. A warning colour can indicate missing or unreadable files, unknown settings or an unknown group.</p>
-      <h3>Create, rename or remove an event</h3>
-      <p>The plus button beside the filter creates an event with a folder, name and description. The pencil renames or moves it; the bin removes it and its files, unless another event borrows them. Creating or renaming an event changes its path: a programmer must connect that path to the game before it will trigger there. Adding a file alone does not create a new gameplay trigger.</p>
-    </section>
-    <section id="groups" class="content-section">
-      <h2>3. Mixing groups</h2>
-      <p>Open <strong>Groups</strong> at the end of the SFX list to adjust the level of a whole family of events. You can add a group, rename one and remove unused groups. Events follow a renamed group.</p>
-      <p>Balance individual events first, then adjust their shared group. Tuning Fork previews the saved group volume; additional volume changes made by game code can still make the in-game result differ.</p>
-    </section>
-    <section id="music" class="content-section">
-      <h2>4. Edit music and transitions</h2>
-      <p>The <strong>Music</strong> tab discovers every OGG/WAV recording recursively under the project's configured music folder. Tracks are not a fixed list. Select a recording to see its waveform, seek through it, preview it and edit its settings. A JSON file with the same basename stores those settings; Save creates it if it does not exist yet.</p>
-      <p>Use <strong>Replace audio</strong> to change a selected OGG track while retaining its path and bindings, or <strong>Import music (WAV / OGG)</strong> to add a track. Imports convert WAV to OGG. For an existing WAV track, overwrite it with another WAV in your audio editor, or import a new OGG and update the binding. New files appear automatically.</p>
-      <dl class="manual-controls">
-        <div><dt>Volume</dt><dd>The recording's level in decibels.</dd></div>
-        <div><dt>Fade seconds</dt><dd>Full fade-in and fade-out duration. Use a positive value.</dd></div>
-        <div><dt>Loop</dt><dd>Repeat the whole recording or selected segment. Turn it off for one playback.</dd></div>
-        <div><dt>Playback mode</dt><dd><strong>Continuous</strong> keeps position, including while ducked behind another phase. <strong>Restart</strong> starts at the beginning on entry. <strong>Segments</strong> chooses a defined region on each entry, avoiding an immediate repeat when alternatives exist.</dd></div>
-        <div><dt>Duck dB</dt><dd>How much a continuous outgoing track is reduced while another phase is active. A value of -40 makes it very quiet.</dd></div>
-        <div><dt>Frenzy speed per level</dt><dd>Optional playback speed increase driven by the game's frenzy level. Use 0 to preserve the musical speed and pitch.</dd></div>
-        <div><dt>Segments</dt><dd>Add regions with start and end times in seconds before selecting Segments mode. Each must have positive duration and fit inside the recording. Loop determines whether the chosen region repeats.</dd></div>
-      </dl>
-      <h3>Connect tracks to game phases</h3>
-      <p>Select <code>workspace.json</code> in the Music list. For this game, <code>prep</code>, <code>battle</code> and <code>ambience</code> name tracks by path relative to <code>custom/music/</code>. Change a binding to use an imported track. Keep <code>sfx_directory</code> pointing at the intended SFX folder, relative to the game folder.</p>
-      <p>Configuration buttons for recognised track bindings preview transitions: try Prep, then Battle, then Prep again to compare fades and continuous playback. Save the edited track settings before comparing the saved transition preview. Tuning Fork discovers these bindings from configuration; the game's phase names are not hardcoded into the tool.</p>
-      <p class="callout">Track preview helps you hear playback and fades. Test in the game to judge the mix with SFX, the sky cycle and frenzy progression.</p>
-    </section>
-    <section id="ambience" class="content-section">
-      <h2>5. World map ambience</h2>
-      <p><code>custom/music/world_map_cycle.ogg</code> is a full recorded reference of the procedural map ambience. Replace the complete mix freely; its birds, winds and individual timings are starting points, not requirements.</p>
-      <ul>
-        <li><strong>0 s:</strong> day.</li>
-        <li><strong>40 s:</strong> golden mist.</li>
-        <li><strong>80 s:</strong> dusk.</li>
-        <li><strong>120 s:</strong> night.</li>
-        <li><strong>160 s:</strong> day again; the loop restarts.</li>
-      </ul>
-      <p>These are sky palette anchors with blended transitions between them. The game aligns this recording with the sky clock when entering the map and stops it outside the map. Make a seamless <strong>160-second</strong> replacement to keep your intended speed and pitch: a different duration is fitted to the visual cycle by changing playback speed.</p>
-      <p>The recording replaces procedural ambience in Custom mode. Default and the Web game keep the procedural version. Tuning Fork edits recordings and their playback settings; baking a new procedural generator remains a separate game-specific task.</p>
-    </section>
-    <section id="save" class="content-section">
-      <h2>6. Save and test in the game</h2>
-      <ol>
-        <li>Preview the event or track and adjust its settings.</li>
-        <li>Use Save or <kbd>Ctrl</kbd>+<kbd>S</kbd> for the selection; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves all pending edits.</li>
-        <li>Return focus to the running game in Custom mode. Saved SFX, music files and settings reload without a new build.</li>
-        <li>Trigger the relevant event, enter its phase or return to the map. Compare levels and transitions in context.</li>
-      </ol>
-      <p>A looping SFX already playing takes new settings on its next start. New event paths still need game integration. Revert restores settings from disk; it does not undo a recording that you have already replaced on disk.</p>
-      <p>Files changed in an external audio editor also reload in Tuning Fork. If an external JSON change conflicts with unsaved edits, the tool keeps your edits and asks you to Save or Revert. Resolve the conflict deliberately before continuing.</p>
-    </section>
-    <section id="share" class="content-section">
-      <h2>7. Share your changes</h2>
-      <p>Send the changed recordings and JSON settings from <code>custom/sfx/</code> and <code>custom/music/</code>, retaining their relative paths. Include <code>workspace.json</code> if you changed track bindings, and <code>groups.json</code> if you changed mixing groups. With Git, commit those same source files.</p>
-      <p>Add a brief note saying what to listen for and where to trigger it. For a new or renamed event, give its exact path and intended trigger. Keep a backup before extracting a later build over your edited game folder.</p>
-    </section>
-    <section id="troubleshooting" class="content-section">
-      <h2>8. Troubleshooting</h2>
-      <dl class="manual-controls">
-        <div><dt>I cannot find my game</dt><dd>Extract the archive first, then open the folder containing the game executable and <code>tuning_fork.json</code>. Do not select the ZIP, Tuning Fork's own folder or the <code>custom/</code> subfolder.</dd></div>
-        <div><dt>Preview changed; the game did not</dt><dd>Save, return focus to the Windows game, check Custom in its <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> dialog, then trigger the sound again. For music, check the binding in <code>workspace.json</code>. Local edits cannot be heard in the browser game.</dd></div>
-        <div><dt>A new file never plays</dt><dd>An imported music track needs a phase binding. A new SFX event needs a gameplay trigger connected by the programmer.</dd></div>
-        <div><dt>WAV import fails</dt><dd>Keep the packaged <code>oggenc.exe</code> beside Tuning Fork. Read the error message and try a valid OGG export from your audio editor.</dd></div>
-        <div><dt>Music cannot be saved or previewed</dt><dd>Check that the recording is readable and every segment ends within its duration. After replacing a track with a shorter one, update its segments.</dd></div>
-        <div><dt>Map audio sounds sped up</dt><dd>Use a 160-second replacement for the full ambience loop. The game fits other durations to the sky cycle.</dd></div>
-      </dl>
-      <p>For the exported game's reference, read <code>AUDIO_WORKSPACE.md</code> beside its executable. For the tool's definition and integration details, see the <a href="https://github.com/JaspervanderSter/game-off-2026/tree/main/tools/tuning_fork/docs">Tuning Fork documentation</a>.</p>
-    </section>
-    <p class="related-links"><a href="tuning-fork.html">Five-step quick start</a> · <a href="audio.html">Sound &amp; music</a> · <a href="index.html">Project resources</a></p>
-  </div>
-</div>
+<details class="manual-contents panel"><summary>Guide sections</summary><nav aria-label="Audio guide sections"><ol>
+  <li><a href="#setup">Setup</a></li><li><a href="#sfx">Sound effects</a></li>
+  <li><a href="#music">Music</a></li><li><a href="#ambience">Map ambience</a></li>
+  <li><a href="#save">Save &amp; share</a></li><li><a href="#troubleshooting">Troubleshooting</a></li>
+</ol></nav></details>
+<div class="manual-chapters">
+<section id="setup" class="content-section">
+  <h2>Setup</h2>
+  <ol>
+    <li>Download and extract <strong>ShapeshiftersDuel-Windows.zip</strong> and <strong>TuningFork-Windows.zip</strong> from <a href="https://spacemonkeyc.itch.io/shapeshifter-duel#download">itch.io</a>.</li>
+    <li>Run both executables. In Tuning Fork, open the game folder containing <code>ShapeshiftersDuel.exe</code> and <code>tuning_fork.json</code>.</li>
+    <li>Select SFX or Music. They edit <code>custom/sfx/</code> and <code>custom/music/</code> automatically.</li>
+  </ol>
+  <p>Windows starts in <strong>Custom</strong> unless you previously chose Default. Use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> in the game to change it; the choice is saved. Tuning Fork has no mode selector.</p>
+  <details class="reference-details"><summary>Using the Godot project</summary><p>Open <code>prototypes/prototype_02/</code> in Tuning Fork, then run its <code>project.godot</code> in Godot 4.7. On Windows, select Custom in the game: editor runs start in Default without a saved preference.</p></details>
+  <p class="callout">Web plays the custom audio packed into its build. It cannot hear local edits; testing those needs Windows. Publishing them on Web requires a new export.</p>
+</section>
+<section id="sfx" class="content-section">
+  <h2>Sound effects</h2>
+  <p>Select an existing event by path. Its description says when it plays. Drop WAV/OGG files to add takes; WAV converts to OGG. Remove unwanted takes with their bin buttons to replace a sound completely.</p>
+  <p>Click a waveform to hear that take; Play or <kbd>Space</kbd> follows the event's playback rules. Auto-play previews slider changes; <kbd>Esc</kbd> stops loops. File changes happen immediately; Save applies settings.</p>
+  <details class="reference-details"><summary>Settings reference</summary>
+    <dl class="manual-controls">
+      <div><dt>Volume / jitter</dt><dd>Level and random variation in decibels.</dd></div>
+      <div><dt>Pitch / jitter</dt><dd>Playback speed and variation: 1 is original; 2 is an octave higher and twice as fast.</dd></div>
+      <div><dt>Cooldown</dt><dd>Minimum milliseconds between triggers; intervening triggers are skipped.</dd></div>
+      <div><dt>Pick / refill</dt><dd>Random chooses each time; shuffle draws from a pool. Refill 0 exhausts all takes before refilling.</dd></div>
+      <div><dt>Loop / protected</dt><dd>Repeat until stopped / prevent other sounds stealing this event's voice.</dd></div>
+      <div><dt>Group</dt><dd>The mixing group; its saved volume also affects preview.</dd></div>
+      <div><dt>Files from</dt><dd>Borrow another event's takes while retaining this event's settings.</dd></div>
+    </dl>
+    <p>Hover for help; reset arrows restore defaults. Warnings flag missing files, unknown settings or groups.</p>
+  </details>
+  <details class="reference-details"><summary>Which coin sound is which?</summary>
+    <div class="manual-table" tabindex="0" role="region" aria-label="Coin sound triggers"><table><thead><tr><th>Event</th><th>Trigger in this game</th></tr></thead><tbody>
+      <tr><th scope="row"><code>coins/pop</code></th><td>Peasants release their harvest when combat starts.</td></tr>
+      <tr><th scope="row"><code>coins/harvest/1…8</code></th><td>Harvest coins land, ringing higher in sequence. Later events borrow the first take.</td></tr>
+      <tr><th scope="row"><code>coins/gain</code></th><td>The AI sells a creature during preparation. Player sales currently use <code>ui/buy</code>.</td></tr>
+      <tr><th scope="row"><code>coins/compensation</code></th><td>Compensation coins arrive after lost hearts, if the losing wizard survives.</td></tr>
+    </tbody></table></div>
+  </details>
+  <details class="reference-details" id="groups"><summary>Groups &amp; new events</summary>
+    <p>Open Groups at the end of the SFX list to mix families of sounds. Game code can apply additional volume changes.</p>
+    <p>Plus creates an event; pencil renames or moves it; bin removes it unless another event borrows its files. A new or renamed path needs a programmer to connect it to gameplay.</p>
+  </details>
+</section>
+<section id="music" class="content-section">
+  <h2>Music</h2>
+  <p>The Music tab discovers OGG/WAV recordings recursively. Use <strong>Replace audio</strong> to retain an OGG track's path and bindings, or <strong>Import music</strong> to add a track. WAV imports convert to OGG. For an existing WAV, overwrite it externally or import an OGG and change its binding.</p>
+  <p>Select <code>workspace.json</code> to bind <code>prep</code>, <code>battle</code> and <code>ambience</code> to paths relative to <code>custom/music/</code>. Its SFX path is relative to the game folder. Preview Prep → Battle → Prep to check transitions.</p>
+  <details class="reference-details"><summary>Track settings reference</summary>
+    <dl class="manual-controls">
+      <div><dt>Volume / fade</dt><dd>Level in dB; full fade-in/out duration in seconds, greater than zero.</dd></div>
+      <div><dt>Loop</dt><dd>Repeat the recording or selected segment.</dd></div>
+      <div><dt>Playback mode</dt><dd>Continuous keeps position behind another phase; Restart begins on entry; Segments chooses a region, avoiding immediate repeats when possible.</dd></div>
+      <div><dt>Duck dB</dt><dd>Reduction while a continuous track is behind another phase; -40 makes it very quiet.</dd></div>
+      <div><dt>Frenzy speed</dt><dd>Speed increase per frenzy level. Set 0 to preserve speed and pitch.</dd></div>
+      <div><dt>Segments</dt><dd>Start/end in seconds; positive duration, within the recording. Loop controls whether the chosen segment repeats.</dd></div>
+    </dl>
+    <p>Settings live in a JSON beside the recording. Save before comparing transition previews; the game provides the final mix with SFX.</p>
+  </details>
+</section>
+<section id="ambience" class="content-section">
+  <h2>Map ambience</h2>
+  <p><code>custom/music/world_map_cycle.ogg</code> contains the sound designer's current recording. The <strong>sky cycle is 160 seconds</strong>: day at 0, golden mist at 40, dusk at 80, night at 120, then day again.</p>
+  <p>The game fits the recording to that cycle by playback speed. Use a seamless 160-second replacement to preserve its original speed and pitch. Windows Default uses procedural ambience; Custom and Web use the recording. It fades out away from the map.</p>
+</section>
+<section id="save" class="content-section">
+  <h2>Save &amp; share</h2>
+  <p><kbd>Ctrl</kbd>+<kbd>S</kbd> saves the selection; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves all. Return focus to the Windows game in Custom mode, then trigger the sound or enter its phase. A looping SFX takes new settings on its next start.</p>
+  <p id="share">Share changed recordings and JSON from <code>custom/</code>, retaining paths. Include <code>workspace.json</code> for binding edits and <code>groups.json</code> for group edits. Add a short note on where to listen. Back up your work before extracting a new build over it.</p>
+</section>
+<section id="troubleshooting" class="content-section">
+  <h2>Troubleshooting</h2>
+  <dl class="manual-controls">
+    <div><dt>Game not found</dt><dd>Extract the ZIP. Select the game folder with <code>tuning_fork.json</code>, not Tuning Fork's folder or <code>custom/</code>.</dd></div>
+    <div><dt>Game unchanged</dt><dd>Save, focus the Windows game, check Custom, then retrigger. Music also needs the right binding. New SFX paths need game integration.</dd></div>
+    <div><dt>WAV import fails</dt><dd>Keep the packaged <code>oggenc.exe</code> beside Tuning Fork, or export OGG from your audio editor.</dd></div>
+    <div><dt>Music invalid</dt><dd>Check segment ends after replacing a track with a shorter recording.</dd></div>
+    <div><dt>External edit conflict</dt><dd>Save keeps your pending settings; Revert reads disk. Revert cannot undo replaced audio files.</dd></div>
+  </dl>
+  <p>More: <code>AUDIO_WORKSPACE.md</code> beside the game, or the <a href="https://github.com/JaspervanderSter/game-off-2026/tree/main/tools/tuning_fork/docs">integration documentation</a>.</p>
+</section>
+<p class="related-links"><a href="tuning-fork.html">Quick start</a> · <a href="audio.html">Sound &amp; music</a> · <a href="index.html">Project resources</a></p>
+</div></div>
