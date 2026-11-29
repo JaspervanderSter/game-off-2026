@@ -286,7 +286,7 @@ func _enemy_center() -> Vector2:
 
 func _veil(alpha: float, col := Color(0.03, 0.02, 0.06)) -> void:
 	if alpha > 0.0:
-		draw_rect(Rect2(-60, -60, 1400, 840), Color(col, alpha))
+		draw_rect(Hud.TABLE_RECT, Color(col, alpha))
 
 
 func _headwear(kind: String, p: Vector2, scale: float, rot := 0.0) -> void:
@@ -332,7 +332,7 @@ func _flash() -> void:
 	if fired.has("flash"):
 		var a := (0.6 if island == "forest" else 0.85) * exp(-(t - float(fired.flash)) * 6.0)
 		if a > 0.01:
-			draw_rect(Rect2(-60, -60, 1400, 840), Color(1, 0.97, 0.88, a))
+			draw_rect(Hud.TABLE_RECT, Color(1, 0.97, 0.88, a))
 
 
 ## A figure drawn full length at p (feet at p + 0.9 s down), leaning by `lean`

@@ -7,6 +7,10 @@ extends Node2D
 # HEART_ARC on one arc, otherwise two balanced concentric arcs), its charge
 # crystals on an arc below, and its gold in a pill on its right. Hud.layout_screen
 # places the medallions with the board.
+## The duel table and its full-screen veils: far past the 1280 x 720 design
+## size, so they reach the edges of any window the duel is centred in
+## (main.gd, frame_duel).
+const TABLE_RECT := Rect2(-2000, -3000, 5280, 6720)
 const MEDALLION_RADIUS := 40.0
 const MEDALLION_SCALE := 0.85
 const HEART_SPACING := 22.0 # between two heart centres, along their arc
@@ -701,7 +705,7 @@ func _draw_layer(layer_name: String, layer: CanvasItem) -> void:
 			_draw_round_frieze()
 			match game.phase:
 				game.Phase.DIFFICULTY, game.Phase.PACK:
-					_ci.draw_rect(get_viewport_rect(), Color(0, 0, 0, 0.45))
+					_ci.draw_rect(TABLE_RECT, Color(0, 0, 0, 0.45))
 					if game.phase == game.Phase.DIFFICULTY:
 						_draw_difficulty_choice()
 					else:
@@ -1756,7 +1760,7 @@ func _draw_pack_choice() -> void:
 func _draw_game_over() -> void:
 	if ending_active:
 		return
-	_ci.draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(0, 0, 0, 0.6))
+	_ci.draw_rect(TABLE_RECT, Color(0, 0, 0, 0.6))
 	var won: bool = game.player.hp > 0
 	if won:
 		victory.draw(_ci)

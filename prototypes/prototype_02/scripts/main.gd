@@ -104,6 +104,9 @@ var web_title_pending := false
 var _web_title_callback: JavaScriptObject
 ## An island's ending, over the duel screen (JourneyEnding).
 var ending: JourneyEnding
+## True while the duel is centred in the window (frame_duel).
+var duel_framed := false
+const DUEL_SIZE := Vector2(1280, 720)
 
 
 func inspection_available() -> bool:
@@ -127,6 +130,10 @@ func _ready() -> void:
 	rng.randomize()
 	get_window().size_changed.connect(_fit_cursors)
 	_fit_cursors()
+	# Every screen fills the window: the map spreads over it, the duel is
+	# centred on it (frame_duel), never letterboxed.
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	get_viewport().size_changed.connect(_fit_duel_frame)
 	Shapes.warm_up() # builds the shape atlas now rather than on the first frame
 	music = PhaseMusic.new()
 	add_child(music)
@@ -213,18 +220,35 @@ func _start_web_title(_args: Array) -> void:
 func show_menu(launch := false) -> void:
 	close_inspection()
 	music.transition_to("")
-	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	frame_duel(false)
 	map_screen.show()
 	board_view.hide()
 	hud.hide()
 	map_screen.show_title(launch, launch, launch and OS.has_feature("web"))
 
 
+## The duel is laid out for the 1280 x 720 design size. On a wider (or taller)
+## window it is centred and the table background reaches the window's edges,
+## instead of black letterbox bars (phones, 29 November 2026). The window
+## keeps one aspect mode, so the cloud transition covers the same width on
+## both sides of its swap. The map uses the untranslated canvas.
+func frame_duel(on: bool) -> void:
+	duel_framed = on
+	_fit_duel_frame()
+
+
+func _fit_duel_frame() -> void:
+	var offset := Vector2.ZERO
+	if duel_framed:
+		offset = ((get_viewport().get_visible_rect().size - DUEL_SIZE) * 0.5).round()
+	get_viewport().canvas_transform = Transform2D(0.0, offset)
+
+
 ## The journey's islands: a camera pan down from the title, or a cut after a duel.
 func show_map() -> void:
 	close_inspection()
 	music.transition_to("")
-	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	frame_duel(false)
 	var from_title: bool = map_screen.visible and map_screen.on_title()
 	map_screen.show()
 	map_screen.show_islands(not from_title)
@@ -239,7 +263,7 @@ func show_map() -> void:
 ## teardown, the window aspect and the map layout happen in the frame before.
 func _prepare_map() -> void:
 	music.transition_to("")
-	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	frame_duel(false)
 	board_view.hide()
 	hud.hide()
 	map_screen.prepare_islands()
@@ -415,7 +439,7 @@ func _start_duel() -> void:
 		state.hp = float(state.max_hp)
 	board_view.set_environment(Journey.environment_for_stage(journey.selected))
 	music.transition_to("prep")
-	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	frame_duel(true)
 	map_screen.hide()
 	board_view.show()
 	hud.show()
@@ -912,6 +936,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				show_map()
 		get_viewport().set_input_as_handled()
 		return
+	# The duel reads positions on its centred canvas (frame_duel).
+	event = make_input_local(event)
 	if abandon_asked:
 		# The paused duel only answers the confirmation: check or Enter leaves,
 		# cross or Esc resumes.
@@ -1235,8 +1261,8 @@ func _process(dt: float) -> void:
 		spotlight.advance(dt)
 	field_full_flash = maxf(0.0, field_full_flash - dt)
 	reroll_sense_time = reroll_sense_time + dt if reroll_sensible() else 0.0
-	# Viewport coordinates, like the clicks' event positions.
-	Cursors.show(cursor_at(get_viewport().get_mouse_position()))
+	# Canvas coordinates, like the clicks' positions (see _unhandled_input).
+	Cursors.show(cursor_at(get_global_mouse_position()))
 	if inspecting and (phase != inspection_phase or not inspection_available() or abandon_asked):
 		close_inspection()
 	if inspecting:
@@ -1467,7 +1493,11 @@ func board_full_for(c: OwnedCreature) -> bool:
 
 ## The table background never changes: drawn once (and again only when
 ## something calls queue_redraw, such as the art style switch).
+## It reaches well past the design size, to the edges of any window the duel
+## is centred in (frame_duel); the planks keep their slight slope.
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.16, 0.12, 0.1))
-	for i in 12:
-		Shapes.line(self, Vector2(0, i * 64 + 20), Vector2(1280, i * 64 + 4), Color(0.19, 0.14, 0.11), 18.0)
+	var table := Hud.TABLE_RECT
+	draw_rect(table, Color(0.16, 0.12, 0.1))
+	for i in range(int(table.position.y / 64.0) - 1, int(table.end.y / 64.0) + 2):
+		Shapes.line(self, Vector2(table.position.x, i * 64 + 20 - table.position.x / 80.0),
+			Vector2(table.end.x, i * 64 + 20 - table.end.x / 80.0), Color(0.19, 0.14, 0.11), 18.0)

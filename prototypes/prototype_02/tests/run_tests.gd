@@ -2735,12 +2735,16 @@ func _test_journey_navigation() -> void:
 	await get_tree().process_frame
 	_finish_transition(game)
 	check(game.phase == game.Phase.PACK and game.hud.visible, "a fitted map button launches its duel")
-	check(get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP, "duel restores its original viewport layout")
+	var centred: Vector2 = ((game.get_viewport().get_visible_rect().size - game.DUEL_SIZE) * 0.5).round()
+	check(get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND and game.duel_framed
+		and game.get_viewport().canvas_transform.origin == centred, "duel is centred in the full window, never letterboxed")
 	var sky_time: float = map.sky.elapsed
 	map.sky._process(15.0)
 	check(is_equal_approx(map.sky.elapsed, sky_time), "hidden map pauses its sky clock")
 	game.new_duel()
 	check(is_equal_approx(map.sky.elapsed, sky_time), "returning to the map retains its time of day")
+	check(not game.duel_framed and game.get_viewport().canvas_transform == Transform2D.IDENTITY,
+		"the map uses the untranslated canvas")
 	# Every selectable stage must choose its own board, even after a school duel.
 	game.journey.completed.assign(range(Journey.stage_count()))
 	for index in [14, 5, 0, 1, 2, 6, 9, 10]:
