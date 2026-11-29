@@ -175,7 +175,7 @@ func advance(dt: float) -> void:
 			center = shot[0]
 			radii = shot[1]
 	elif unit != null and is_instance_valid(unit) and unit.alive:
-		center = Rules.BOARD_POS + unit.position
+		center = Rules.board_to_screen(unit.position)
 	if time >= duration():
 		rule = ""
 		unit = null

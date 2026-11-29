@@ -107,10 +107,12 @@ func _ready() -> void:
 	board_view = BoardView.new()
 	board_view.game = self
 	board_view.position = Rules.BOARD_POS
+	board_view.scale = Vector2.ONE * Rules.BOARD_ZOOM
 	add_child(board_view)
 	Terrain.warm_up(board_view.terrain_seed) # composed while loading, not as a duel opens
 	fx = FxLayer.new()
 	fx.position = Rules.BOARD_POS
+	fx.scale = Vector2.ONE * Rules.BOARD_ZOOM
 	fx.z_index = 10
 	add_child(fx)
 	hud = Hud.new()
@@ -308,7 +310,7 @@ func enter_stage(index: int) -> void:
 		return
 	var button: Control = map_screen.buttons[index]
 	var at: Vector2 = button.get_global_transform_with_canvas() * (button.size * 0.5)
-	transition.play(at, Rules.BOARD_POS + Rules.BOARD_SIZE * 0.5, choose_stage.bind(index), map_screen.sky.colors().cloud)
+	transition.play(at, Rules.board_rect().get_center(), choose_stage.bind(index), map_screen.sky.colors().cloud)
 
 
 ## Back to the map after a duel (or leaving a replay): the transition covers
@@ -323,7 +325,7 @@ func leave_duel() -> void:
 	if stage >= 0:
 		var button: Control = map_screen.buttons[stage]
 		at = button.get_global_transform_with_canvas() * (button.size * 0.5)
-	transition.play(Rules.BOARD_POS + Rules.BOARD_SIZE * 0.5, at, new_duel.bind(false), map_screen.sky.colors().cloud, show_map)
+	transition.play(Rules.board_rect().get_center(), at, new_duel.bind(false), map_screen.sky.colors().cloud, show_map)
 
 
 ## Direct difficulty entry retained for rule tests and developer tooling.
@@ -356,7 +358,9 @@ func _start_duel() -> void:
 	spotlight.reset(rule)
 	Hud.layout_screen(ruleset)
 	board_view.position = Rules.BOARD_POS
+	board_view.scale = Vector2.ONE * Rules.BOARD_ZOOM
 	fx.position = Rules.BOARD_POS
+	fx.scale = Vector2.ONE * Rules.BOARD_ZOOM
 	player.max_hp = Journey.hearts_for_stage(journey.selected)
 	enemy.max_hp = Journey.enemy_hearts_for_stage(journey.selected)
 	for state in states:
@@ -512,6 +516,7 @@ func start_combat() -> void:
 	hud.clear_loss_rewards()
 	battle = Battle.new()
 	battle.position = Rules.BOARD_POS
+	battle.scale = Vector2.ONE * Rules.BOARD_ZOOM
 	add_child(battle)
 	move_child(battle, board_view.get_index() + 1)
 	battle.setup(states)
@@ -525,7 +530,7 @@ func start_combat() -> void:
 	for s in states:
 		var sources: Array[Dictionary] = []
 		for y in s.harvest():
-			sources.append({"uid": y.creature.uid, "pos": Rules.BOARD_POS + Rules.cell_center(y.creature.cell), "gold": y.gold})
+			sources.append({"uid": y.creature.uid, "pos": Rules.board_to_screen(Rules.cell_center(y.creature.cell)), "gold": y.gold})
 		hud.begin_harvest(s.team, sources)
 		if not sources.is_empty() and (lesson.is_empty() or s == player):
 			lesson = {"team": s.team, "uid": sources[0].uid, "pos": sources[0].pos}
@@ -610,7 +615,7 @@ func _on_unit_transformed(u: Unit, caster: int, _from: String) -> void:
 	# Animal bonus: the first creature its own wizard turns into a bonus form.
 	if spotlight.pending() and spotlight.rule == Ruleset.ANIMAL_BONUS and caster == u.team \
 			and u.data.has("ally_shift"):
-		_spotlight(Rules.BOARD_POS + u.position, Vector2(52, 52), u)
+		_spotlight(Rules.board_to_screen(u.position), Vector2(52, 52), u)
 	var blessing := u.team == caster
 	fx.add("shift_bless" if blessing else "shift_hex", u.position)
 	Sfx.play("shapeshift/bless" if blessing else "shapeshift/hex")
@@ -661,7 +666,7 @@ func _advance_enemy_preparation(dt: float) -> void:
 	enemy_action = action
 	_enemy_wait = ENEMY_ACTION_TIME
 	enemy_moves.clear()
-	var entrance := Hud.medallion_centers[1] - Rules.BOARD_POS
+	var entrance := Rules.screen_to_board(Hud.medallion_centers[1])
 	for c in enemy.fielded():
 		var dest := Rules.cell_center(c.cell)
 		var origin: Vector2 = before.get(c.uid, entrance)
@@ -707,7 +712,7 @@ func show_merge_progress(c: OwnedCreature) -> bool:
 	return ruleset.has(Ruleset.MERGE) and (hover_info.get("owned") == c or can_drop_merge(c))
 
 func board_cell(screen_pos: Vector2) -> Vector2i:
-	var local := (screen_pos - Rules.BOARD_POS) / Rules.CELL
+	var local := Rules.screen_to_board(screen_pos) / Rules.CELL
 	return Vector2i(floori(local.x), floori(local.y))
 
 
@@ -1073,8 +1078,8 @@ func _merge_feedback(recipient: OwnedCreature, previous_stars: int) -> void:
 				and Ruleset.MERGE not in journey.lessons_done:
 			journey.lessons_done.append(Ruleset.MERGE)
 			_save_difficulty_progress(unlocked_difficulty)
-	var centre := Rules.BOARD_POS + Rules.cell_center(recipient.cell) if recipient.is_fielded() else bench_slot_rect(recipient.slot).get_center()
-	fx.add("merge" if ranked_up else "combine", centre - Rules.BOARD_POS)
+	var centre := Rules.board_to_screen(Rules.cell_center(recipient.cell)) if recipient.is_fielded() else bench_slot_rect(recipient.slot).get_center()
+	fx.add("merge" if ranked_up else "combine", Rules.screen_to_board(centre))
 	Sfx.play("ui/merge" if ranked_up else "ui/combine")
 
 
@@ -1094,13 +1099,13 @@ func _right_press(pos: Vector2) -> void:
 ## so are clicks on enemies before the swamp witch introduces the hex: a rule
 ## the player has not met yet gives no feedback at all (playtest, 21 November 2026).
 func _cast_at(pos: Vector2) -> void:
-	if not Rect2(Rules.BOARD_POS, Rules.BOARD_SIZE).has_point(pos) or not player.can_cast():
+	if not Rules.board_rect().has_point(pos) or not player.can_cast():
 		return # before the journey hands the player a wand, clicks do nothing
-	var u := battle.unit_at(pos - Rules.BOARD_POS)
+	var u := battle.unit_at(Rules.screen_to_board(pos))
 	if u != null and u.team != 0 and not ruleset.has(Ruleset.HEX):
 		return
 	if u == null or not battle.cast(0, u):
-		fx.add("fizzle", pos - Rules.BOARD_POS)
+		fx.add("fizzle", Rules.screen_to_board(pos))
 		Sfx.play("ui/fail")
 
 
@@ -1109,9 +1114,9 @@ func _cast_at(pos: Vector2) -> void:
 ## creature's own reticle shows (Unit). The rest of the board keeps the wand at
 ## rest, enemies included until the swamp witch introduces the hex.
 func _cast_cursor(pos: Vector2) -> int:
-	if battle == null or not Rect2(Rules.BOARD_POS, Rules.BOARD_SIZE).has_point(pos) or not player.can_cast():
+	if battle == null or not Rules.board_rect().has_point(pos) or not player.can_cast():
 		return Cursors.NORMAL
-	var u := battle.unit_at(pos - Rules.BOARD_POS)
+	var u := battle.unit_at(Rules.screen_to_board(pos))
 	if u == null or not u.alive or not battle.casting_enabled or battle.finished or not battle.can_target(0, u):
 		return Cursors.NORMAL
 	return Cursors.CAST if battle.spells[0].can_cast() and u.immune_t <= 0.0 else Cursors.UNAVAILABLE
@@ -1135,7 +1140,7 @@ func _process(dt: float) -> void:
 		mouse = Vector2(-1000, -1000) # nothing under the confirmation is hovered
 	match phase:
 		Phase.COMBAT, Phase.RESOLVE:
-			var u: Unit = battle.unit_at(mouse - Rules.BOARD_POS) if battle else null
+			var u: Unit = battle.unit_at(Rules.screen_to_board(mouse)) if battle else null
 			if battle:
 				for other in battle.units:
 					other.hovered = other == u
@@ -1153,7 +1158,7 @@ func _process(dt: float) -> void:
 			else:
 				var e: OwnedCreature = null
 				for candidate in enemy.fielded():
-					if enemy_display_position(candidate).distance_to(mouse - Rules.BOARD_POS) < Rules.BODY_RADIUS * Rules.CELL:
+					if enemy_display_position(candidate).distance_to(Rules.screen_to_board(mouse)) < Rules.BODY_RADIUS * Rules.CELL:
 						e = candidate
 						break
 				if e != null:
@@ -1263,15 +1268,15 @@ func _watch_rule_spotlight() -> void:
 	elif rule == Ruleset.HEX:
 		var foes := battle.living(1)
 		if not foes.is_empty():
-			_spotlight(Rules.BOARD_POS + foes[0].position, Vector2(48, 48), foes[0])
+			_spotlight(Rules.board_to_screen(foes[0].position), Vector2(48, 48), foes[0])
 	elif rule == Ruleset.CASTERS:
 		for u in battle.units:
 			if u.alive and u.channel_t > 0.0:
-				_spotlight(Rules.BOARD_POS + u.position, Vector2(56, 56), u)
+				_spotlight(Rules.board_to_screen(u.position), Vector2(56, 56), u)
 				break
 	elif rule == Ruleset.FRENZY and battle.frenzy_level > 0:
-		_spotlight(Rules.BOARD_POS + Vector2(Rules.BOARD_SIZE.x * 0.5, -40),
-			Vector2(Rules.BOARD_SIZE.x * 0.5 + 24, 34))
+		_spotlight(Rules.board_to_screen(Vector2(Rules.BOARD_SIZE.x * 0.5, -40)),
+			Vector2(Rules.board_rect().size.x * 0.5 + 24, 34))
 
 
 ## The player's creatures that would merge into a star together, target first
@@ -1314,7 +1319,7 @@ func _first_pair() -> Array:
 func _owned_screen_position(c: OwnedCreature) -> Vector2:
 	if c.slot >= 0:
 		return bench_slot_rect(c.slot).get_center()
-	return Rules.BOARD_POS + Rules.cell_center(c.cell)
+	return Rules.board_to_screen(Rules.cell_center(c.cell))
 
 
 ## The thief's merge lesson: which merge to demonstrate, until the player's

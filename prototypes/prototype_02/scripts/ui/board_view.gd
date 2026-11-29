@@ -152,10 +152,10 @@ func _draw_reserve() -> void:
 		return
 	# Each slot is drawn at full size around its centre, then scaled with the
 	# dock animation; the bench does not shake with the board.
-	var scale_k: float = game.bench_scale()
+	var scale_k: float = game.bench_scale() / Rules.BOARD_ZOOM
 	var r := Rect2(Vector2.ONE * -CELL * 0.5, Vector2.ONE * CELL)
 	for s in Rules.RESERVE_CAP:
-		var centre: Vector2 = game.bench_slot_rect(s).get_center() - position
+		var centre: Vector2 = (game.bench_slot_rect(s).get_center() - position) / Rules.BOARD_ZOOM
 		Shapes.set_transform(self, centre, 0.0, Vector2.ONE * scale_k)
 		draw_rect(r.grow(-4), Color(0.25, 0.17, 0.12))
 		draw_rect(r.grow(-4), Color(0.5, 0.36, 0.24), false, 2.0)
@@ -210,7 +210,7 @@ func _draw_capacity() -> void:
 
 
 func _draw_drag() -> void:
-	var p := get_global_mouse_position() - position
+	var p := (get_global_mouse_position() - position) / Rules.BOARD_ZOOM
 	Shapes.circle(self, p + Vector2(4, 10), 22, Color(0, 0, 0, 0.3))
 	Icons.token(self, game.drag.form_id, p, Rules.BODY_RADIUS * CELL * 1.1, 0, true)
 	Icons.merge_stars(self, p + Vector2(0, -34), game.drag.stars)

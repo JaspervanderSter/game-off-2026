@@ -58,11 +58,25 @@ const LEVEL_SCALE := 0.20 # max HP and basic damage per level above 1
 # Screen layout (1280 x 720). The board, the bench and the fight button move
 # with the rules a journey duel has introduced (Hud.layout_screen); these
 # defaults are the complete layout, with the shop.
-static var BOARD_POS := Vector2(352, 84)
-static var RESERVE_POS := Vector2(369, 556)
+static var BOARD_POS := Vector2(190, 64)
+## Presentation only: combat distances and timing remain in 72-pixel cells.
+static var BOARD_ZOOM := 93.0 / CELL
+static var RESERVE_POS := Vector2(260, 646)
 const SHOP_RECT := Rect2(968, 74, 288, 284) # creature offers and reroll; sell drop zone
-static var FIGHT_CENTER := Vector2(865, 600)
+static var FIGHT_CENTER := Vector2(1112, 660)
 const FIGHT_RADIUS := 46.0
+
+
+static func board_to_screen(local: Vector2) -> Vector2:
+	return BOARD_POS + local * BOARD_ZOOM
+
+
+static func screen_to_board(screen: Vector2) -> Vector2:
+	return (screen - BOARD_POS) / BOARD_ZOOM
+
+
+static func board_rect() -> Rect2:
+	return Rect2(BOARD_POS, BOARD_SIZE * BOARD_ZOOM)
 
 
 ## Effect of a wand upgrade at a level (0 = not bought): recharge seconds,

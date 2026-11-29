@@ -161,7 +161,7 @@ func _drive_hover() -> void:
 		_hover_until = now + 1.5
 	if _hover_unit != null and is_instance_valid(_hover_unit) and _hover_unit.alive:
 		_hover_unit.hovered = true
-		game.hover_info = {"form": _hover_unit.form_id, "team": _hover_unit.team, "unit": _hover_unit, "pos": Rules.BOARD_POS + _hover_unit.position}
+		game.hover_info = {"form": _hover_unit.form_id, "team": _hover_unit.team, "unit": _hover_unit, "pos": Rules.board_to_screen(_hover_unit.position)}
 
 
 # --- Scenarios ------------------------------------------------------------------

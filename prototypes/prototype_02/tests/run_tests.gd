@@ -718,7 +718,7 @@ func _test_preparation_input() -> void:
 	var bought: OwnedCreature = game.player.benched()[0]
 	game._left_press(Rules.reserve_slot_rect(bought.slot).get_center())
 	var cell: Vector2i = game.player.preferred_free_cell("back")
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(cell))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(cell)))
 	check(bought.cell == cell and game.player.field_count() == field_count + 1,
 		"player can drag purchased bench unit onto board")
 	game._right_press(Hud.offer_rect(0).get_center())
@@ -809,7 +809,7 @@ func _test_fight_layout_animation() -> void:
 	game._advance_ui(1.0)
 	var docked: Rect2 = game.bench_slot_rect(2)
 	check(game.shop_out == 1.0 and is_equal_approx(docked.size.x, Rules.CELL * 0.5)
-		and docked.end.y <= 720.0 and docked.position.y > Rules.reserve_slot_rect(2).end.y,
+		and docked.end.y <= 720.0 and docked.position.y > Rules.board_rect().end.y,
 		"bench docks at half size at the bottom during the fight")
 	check(game._reserve_slot_at(docked.get_center()) == 2, "docked bench slots stay hoverable")
 	game.battle.ended.emit({"winner": -1, "survivors": 0})
@@ -897,7 +897,7 @@ func _test_shop_drag_and_enemy_preparation() -> void:
 	game._left_press(pos)
 	check(state.creatures.is_empty() and state.gold == 20 and state.offers[0] == "guardian",
 		"shop mouse-down reserves a gesture without purchasing")
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(Vector2i(3, 3)))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(Vector2i(3, 3))))
 	var target := state.at_cell(Vector2i(3, 3))
 	check(target != null and state.gold == 18 and state.benched().is_empty(),
 		"shop drag buys directly onto board without a bench detour")
@@ -911,7 +911,7 @@ func _test_shop_drag_and_enemy_preparation() -> void:
 	motion.position = pos + Vector2(-20, 0)
 	game._unhandled_input(motion)
 	check(game.show_merge_progress(target), "shop drag reveals compatible target progress")
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(target.cell))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(target.cell)))
 	check(target.merge_copies == 2 and state.creatures.size() == 1 and state.gold == 16,
 		"shop drag can buy and manually combine with a matching target")
 	game._left_press(Hud.offer_rect(1).get_center())
@@ -919,7 +919,7 @@ func _test_shop_drag_and_enemy_preparation() -> void:
 	check(state.offers[1] == "cleric" and state.gold == 16 and game.drag == null,
 		"invalid shop drop cancels without spending or consuming offer")
 	game._left_press(Hud.offer_rect(1).get_center())
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(target.cell))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(target.cell)))
 	check(state.offers[1] == "cleric" and state.gold == 16, "incompatible occupied drop does not charge")
 	game._left_press(Hud.offer_rect(1).get_center())
 	game._left_release(Hud.offer_rect(1).get_center())
@@ -936,11 +936,11 @@ func _test_shop_drag_and_enemy_preparation() -> void:
 			state.creatures.append(c)
 	check(state.free_slot() == -1, "direct-purchase test has a full bench")
 	game._left_press(Hud.offer_rect(2).get_center())
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(Vector2i(4, 4)))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(Vector2i(4, 4))))
 	check(state.at_cell(Vector2i(4, 4)) != null and state.gold == 13, "direct placement works with a full bench")
 	state.offers[0] = "guardian"
 	game._left_press(pos)
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(target.cell))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(target.cell)))
 	check(target.stars == 1 and state.gold == 11 and state.free_slot() == -1,
 		"explicit shop merge works with a full bench and conserves its slots")
 	state.offers[0] = "peasant"
@@ -948,7 +948,7 @@ func _test_shop_drag_and_enemy_preparation() -> void:
 		state.add_creature("peasant")
 	var gold := state.gold
 	game._left_press(pos)
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(Vector2i(7, 5)))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(Vector2i(7, 5))))
 	check(state.gold == gold and state.offers[0] == "peasant", "field cap blocks direct purchase without charging")
 	game.new_duel()
 	check(not game.enemy_preparing and game.enemy_moves.is_empty() and game.shop_drag_index == -1,
@@ -1800,7 +1800,7 @@ func _test_cursors() -> void:
 	check(game.cursor_at(Rules.FIGHT_CENTER) == Cursors.CLICK, "the fight button lights the wand")
 	check(game.cursor_at(Vector2(4, 4)) == Cursors.NORMAL, "the empty corner keeps the wand at rest")
 	var owned: OwnedCreature = state.fielded()[0] if not state.fielded().is_empty() else state.benched()[0]
-	var owned_pos: Vector2 = Rules.BOARD_POS + Rules.cell_center(owned.cell) if owned.is_fielded() \
+	var owned_pos: Vector2 = Rules.board_to_screen(Rules.cell_center(owned.cell)) if owned.is_fielded() \
 		else Rules.reserve_slot_rect(owned.slot).get_center()
 	check(game.cursor_at(owned_pos) == Cursors.GRAB, "an owned creature opens the hand")
 	game._left_press(Hud.offer_rect(0).get_center())
@@ -1820,10 +1820,10 @@ func _test_cursors() -> void:
 	ally.immune_t = 0.0
 	foe.immune_t = 0.0
 	b.spells[0].charges = 1
-	check(game.cursor_at(Rules.BOARD_POS + ally.position) == Cursors.CAST, "a charged wand casts on an ally")
-	check(game.cursor_at(Rules.BOARD_POS + foe.position) == Cursors.CAST, "the same cast cursor shows on an enemy")
+	check(game.cursor_at(Rules.board_to_screen(ally.position)) == Cursors.CAST, "a charged wand casts on an ally")
+	check(game.cursor_at(Rules.board_to_screen(foe.position)) == Cursors.CAST, "the same cast cursor shows on an enemy")
 	b.spells[0].charges = 0
-	check(game.cursor_at(Rules.BOARD_POS + ally.position) == Cursors.UNAVAILABLE, "an empty wand greys the cast")
+	check(game.cursor_at(Rules.board_to_screen(ally.position)) == Cursors.UNAVAILABLE, "an empty wand greys the cast")
 	check(game.cursor_at(Vector2(4, 4)) == Cursors.NORMAL, "off the board the wand rests during combat")
 	game.queue_free()
 	# Before the swamp witch's hex, enemies do not react to the wand.
@@ -1838,7 +1838,7 @@ func _test_cursors() -> void:
 	game.start_combat()
 	game.battle.spells[0].charges = 2
 	foe = game.battle.living(1)[0]
-	check(game.cursor_at(Rules.BOARD_POS + foe.position) == Cursors.NORMAL, "before the hex, enemies keep the wand at rest")
+	check(game.cursor_at(Rules.board_to_screen(foe.position)) == Cursors.NORMAL, "before the hex, enemies keep the wand at rest")
 	game.queue_free()
 	DirAccess.remove_absolute(hex_progress)
 
@@ -1858,12 +1858,12 @@ func _test_combat_click_casts() -> void:
 	b.spells[0].charges = 2
 	var ally: Unit = b.living(0)[0]
 	var foe: Unit = b.living(1)[0]
-	game._right_press(Rules.BOARD_POS + foe.position)
+	game._right_press(Rules.board_to_screen(foe.position))
 	check(b.casts[0] == 0, "right-click no longer casts during combat")
-	game._left_press(Rules.BOARD_POS + ally.position)
+	game._left_press(Rules.board_to_screen(ally.position))
 	check(b.casts[0] == 1 and game.fx.items.any(func(i): return i.kind == "shift_bless"),
 		"left click shapeshifts an own creature with the blessing effect")
-	game._left_press(Rules.BOARD_POS + foe.position)
+	game._left_press(Rules.board_to_screen(foe.position))
 	check(b.casts[0] == 2 and game.fx.items.any(func(i): return i.kind == "shift_hex"),
 		"left click shapeshifts an enemy creature with the hex effect")
 	var effects: int = game.fx.items.size()
@@ -1887,15 +1887,15 @@ func _test_combat_click_casts() -> void:
 	foe = b.living(1)[0]
 	effects = game.fx.items.size()
 	Sfx._last_played.erase("ui/fail")
-	game._left_press(Rules.BOARD_POS + foe.position)
+	game._left_press(Rules.board_to_screen(foe.position))
 	check(b.casts[0] == 0 and game.fx.items.size() == effects and not Sfx._last_played.has("ui/fail"),
 		"before the hex, clicking an enemy neither casts, fizzles nor plays an error")
-	var empty := Rules.BOARD_POS + Rules.cell_center(Vector2i(0, 0))
-	if b.unit_at(empty - Rules.BOARD_POS) == null:
+	var empty := Rules.board_to_screen(Rules.cell_center(Vector2i(0, 0)))
+	if b.unit_at(Rules.screen_to_board(empty)) == null:
 		game._left_press(empty)
 		check(game.fx.items.any(func(i): return i.kind == "fizzle"), "an empty cell still fizzles once the wand is in hand")
 	ally = b.living(0)[0]
-	game._left_press(Rules.BOARD_POS + ally.position)
+	game._left_press(Rules.board_to_screen(ally.position))
 	check(b.casts[0] == 1, "the wand still shapeshifts the player's own creatures")
 	game.queue_free()
 	DirAccess.remove_absolute(hex_progress)
@@ -3177,9 +3177,9 @@ func _test_merge_lesson_and_full_board() -> void:
 	# A second identical creature can be placed on an empty cell.
 	var empty := Vector2i(0, 5)
 	game._left_press(Hud.offer_rect(0).get_center())
-	game.shop_drag_position = Rules.BOARD_POS + Rules.cell_center(empty)
+	game.shop_drag_position = Rules.board_to_screen(Rules.cell_center(empty))
 	game.shop_drag_active = true
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(empty))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(empty)))
 	check(game.player.at_cell(empty) != null and game.player.at_cell(empty).form_id == form and game.player.field_count() == 2,
 		"an identical creature can be placed beside its copy")
 	demo = game.merge_demo()
@@ -3221,9 +3221,9 @@ func _test_merge_lesson_and_full_board() -> void:
 			free = Vector2i(x, 5)
 	check(game.board_full_for(OwnedCreature.new("archer")), "a full board refuses a creature from outside it")
 	game._left_press(Hud.offer_rect(1).get_center())
-	game.shop_drag_position = Rules.BOARD_POS + Rules.cell_center(free)
+	game.shop_drag_position = Rules.board_to_screen(Rules.cell_center(free))
 	game.shop_drag_active = true
-	game._left_release(Rules.BOARD_POS + Rules.cell_center(free))
+	game._left_release(Rules.board_to_screen(Rules.cell_center(free)))
 	check(game.player.at_cell(free) == null and game.field_full_flash > 0.0, "a refused drop on a full board flashes the capacity gems")
 	game.board_view._process(0.016)
 	check(game.board_view._fielded == [Rules.FIELD_CAP, game.enemy.field_count()], "capacity gems count both sides' creatures on the board")
@@ -3257,7 +3257,7 @@ func _test_learning_pause() -> void:
 		if stops:
 			var target: Unit = game.learning_cast_target()
 			check(target.team == (0 if index == 1 else 1), "the cue aims at an ally, then at a foe")
-			game._cast_at(Rules.BOARD_POS + target.position)
+			game._cast_at(Rules.board_to_screen(target.position))
 			check(game.learning_cast_tried and not game.awaiting_learning_cast(), "the cast releases the duel")
 			game._physics_process(0.5)
 			check(game.battle.time > before, "combat resumes after the lesson cast")
@@ -3472,35 +3472,41 @@ func _test_rule_spotlight() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://rule_spotlight_test_%d.cfg" % OS.get_process_id()))
 
 
-## The duel screen grows with the rules the journey has introduced: before the
-## shop the board and the medallions are centred together with the fight button
-## under the board; with the shop the bench and the fight button share the row
-## under the board. Hearts keep a fixed spacing on one or two arcs.
+## Layout is shared by arbitrary rule combinations. Display scaling must keep
+## every drop aligned, controls separated and all geometry inside the viewport.
 func _test_screen_layout() -> void:
-	Hud.layout_screen(OpponentDB.ruleset(0))
-	var shopless_board := Rect2(Rules.BOARD_POS, Rules.BOARD_SIZE)
-	var shopless_fight := Rules.FIGHT_CENTER - shopless_board.position
-	var shopless_bench := Rules.RESERVE_POS - shopless_board.position
-	var left := Hud.medallion_centers[0].x - Hud.MEDALLION_RADIUS
-	check(absf((left + shopless_board.end.x) * 0.5 - 640.0) < 30.0, "before the shop the board and the medallions are centred together")
-	for team in 2:
-		check(Hud.medallion_centers[team].x + Hud.MEDALLION_RADIUS + 4.0 < shopless_board.position.x,
-			"medallion %d stays clear of the board" % team)
-	Hud.layout_screen(OpponentDB.ruleset(5))
-	var board := Rect2(Rules.BOARD_POS, Rules.BOARD_SIZE)
-	var bench_end := Rules.reserve_slot_rect(Rules.RESERVE_CAP - 1).end
-	check(board.position.x < shopless_board.position.x and Rules.FIGHT_CENTER.x - Rules.FIGHT_RADIUS > bench_end.x
-		and Rules.FIGHT_CENTER.x + Rules.FIGHT_RADIUS * Hud.FIGHT_HOVER_SCALE < Hud.stall_rect().position.x,
-		"with the shop the fight button sits right of the bench, clear of the stall")
-	check((Rules.FIGHT_CENTER - board.position).is_equal_approx(shopless_fight) and (Rules.RESERVE_POS - board.position).is_equal_approx(shopless_bench),
-		"the fight button and the bench keep the same place under the board before and with the shop")
+	var game_for_coordinates = load("res://main.tscn").instantiate()
+	for flags in [[], [Ruleset.WAND], [Ruleset.SHOP], Ruleset.ALL]:
+		Hud.layout_screen(Ruleset.new(flags))
+		var board := Rules.board_rect()
+		var frame := board.grow(10.0 * Rules.BOARD_ZOOM)
+		var fight_radius := Rules.FIGHT_RADIUS * Hud.FIGHT_HOVER_SCALE + 3.0
+		var fight := Rect2(Rules.FIGHT_CENTER - Vector2.ONE * fight_radius, Vector2.ONE * fight_radius * 2.0)
+		check(not frame.intersects(fight), "fight button and hover ring never cover the board frame")
+		check(Rect2(0, 0, 1280, 720).encloses(fight) and Rect2(0, 0, 1280, 720).encloses(frame),
+			"board and fight button fit the landscape viewport")
+		check(board.size.x > Rules.BOARD_SIZE.x * 1.28, "all duels enlarge the board")
+		check(is_equal_approx(board.size.x / Rules.COLS, board.size.y / Rules.ROWS), "cells remain square")
+		for y in Rules.ROWS:
+			for x in Rules.COLS:
+				var cell := Vector2i(x, y)
+				var screen := Rules.board_to_screen(Rules.cell_center(cell))
+				check(game_for_coordinates.board_cell(screen) == cell, "displayed cell %s receives its own drops" % cell)
+		if Ruleset.SHOP in flags:
+			check(not frame.intersects(Hud.stall_rect()), "shop stays clear of the board frame")
+			for i in Rules.RESERVE_CAP:
+				check(not frame.intersects(Rules.reserve_slot_rect(i)) and not fight.intersects(Rules.reserve_slot_rect(i)),
+					"reserve slot %d stays clear of board and fight button" % i)
+	game_for_coordinates.free()
+	Hud.layout_screen(Ruleset.new())
+	var board := Rules.board_rect()
 	for count in [1, 3, 6, 10]:
 		var gaps: Array[float] = []
 		var inner: int = count if count <= Hud.HEART_ARC else ceili(count / 2.0)
 		for i in count - 1:
 			if i + 1 != inner:
 				gaps.append(Hud.heart_pos(0, i, count).distance_to(Hud.heart_pos(0, i + 1, count)))
-		var even := gaps.all(func(g: float) -> bool: return absf(g - gaps[0]) < 1.5 and g > Hud.HEART_SPACING * 0.95)
+		var even := gaps.all(func(g: float) -> bool: return absf(g - gaps[0]) < 1.5 and g > Hud.HEART_SPACING * Hud.MEDALLION_SCALE * 0.95)
 		check(gaps.is_empty() or even, "%d hearts keep a fixed spacing" % count)
 		check(Hud.heart_pos(1, count - 1, count).y > board.position.y - 4.0, "%d opponent hearts stay below the board's top" % count)
 	check(Hud.heart_pos(0, 9, 10).distance_to(Hud.medallion_centers[0]) > Hud.heart_pos(0, 0, 10).distance_to(Hud.medallion_centers[0]),

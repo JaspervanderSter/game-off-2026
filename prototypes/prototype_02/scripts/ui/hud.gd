@@ -8,6 +8,7 @@ extends Node2D
 # crystals on an arc below, and its gold in a pill on its right. Hud.layout_screen
 # places the medallions with the board.
 const MEDALLION_RADIUS := 40.0
+const MEDALLION_SCALE := 0.85
 const HEART_SPACING := 22.0 # between two heart centres, along their arc
 const HEART_ARC := 6 # most hearts on one arc
 const HEART_INNER := 18.0 # from the medallion edge to the inner arc
@@ -16,20 +17,8 @@ const CRYSTAL_SPACING := 26.0
 const CRYSTAL_RING := 24.0 # from the medallion edge to the crystal arc
 const PILL_GAP := 10.0 # from the medallion edge to the gold pill
 const PILL_DROP := 24.0 # the pill sits this far below the medallion centre
-# Before the shop, the board and the medallions are centred together; with the
-# shop, the board takes its final place between the medallions and the stall.
-# In both, the bench and then the fight button share the row under the board.
-const SHOPLESS_BOARD_X := 410.0
-const SHOPLESS_MEDALLION_X := 333.0
-const SHOP_BOARD_X := 352.0
-const SHOP_MEDALLION_X := 130.0
-const ENEMY_MEDALLION_Y := 170.0
-const PLAYER_MEDALLION_Y := 442.0
-const BENCH_Y := 556.0
-const FIGHT_Y := 600.0
-const FIGHT_BENCH_GAP := 18.0
 ## Medallion centres, player then opponent (team order), set by layout_screen.
-static var medallion_centers: Array[Vector2] = [Vector2(SHOP_MEDALLION_X, PLAYER_MEDALLION_Y), Vector2(SHOP_MEDALLION_X, ENEMY_MEDALLION_Y)]
+static var medallion_centers: Array[Vector2] = [Vector2(68, 480), Vector2(68, 190)]
 # Round frieze centred above the board, clear of the combat timer bar (y 50).
 const FRIEZE_Y := 23.0
 const FRIEZE_STEP := 36.0
@@ -367,7 +356,7 @@ func _pop_harvester(src: Dictionary) -> void:
 		if u.alive and u.team == src.team and u.source_uid == src.uid:
 			u.beat_t = HARVEST_HOP
 			u.beat_len = HARVEST_HOP
-			src.pos = Rules.BOARD_POS + u.position
+			src.pos = Rules.board_to_screen(u.position)
 			for coin in harvest_coins:
 				if coin.team == src.team and coin.uid == src.uid:
 					coin.from = src.pos
@@ -446,19 +435,19 @@ static func heart_pos(team: int, index: int, count: int) -> Vector2:
 	var radius := MEDALLION_RADIUS + HEART_INNER + row * HEART_ROW_GAP
 	var step := HEART_SPACING / radius
 	var angle := -PI * 0.5 + (index - first - (in_row - 1) * 0.5) * step
-	return medallion_centers[team] + Vector2.from_angle(angle) * radius
+	return medallion_centers[team] + Vector2.from_angle(angle) * radius * MEDALLION_SCALE
 
 
 ## Centre of charge crystal `index` (0 to 2, left to right) under a medallion.
 static func crystal_pos(team: int, index: int) -> Vector2:
 	var radius := MEDALLION_RADIUS + CRYSTAL_RING
 	var angle := PI * 0.5 + (1 - index) * CRYSTAL_SPACING / radius
-	return medallion_centers[team] + Vector2.from_angle(angle) * radius
+	return medallion_centers[team] + Vector2.from_angle(angle) * radius * MEDALLION_SCALE
 
 
 ## Centre of the coin in a wizard's gold pill, right of its medallion.
 static func gold_pos(team: int) -> Vector2:
-	return medallion_centers[team] + Vector2(MEDALLION_RADIUS + PILL_GAP + 16, PILL_DROP)
+	return medallion_centers[team] + Vector2(MEDALLION_RADIUS + PILL_GAP + 16, PILL_DROP) * MEDALLION_SCALE
 
 
 ## Places the board, the bench, the fight button and the medallions for a
@@ -466,18 +455,16 @@ static func gold_pos(team: int) -> Vector2:
 ## journey has introduced instead of leaving their places empty.
 static func layout_screen(rules: Ruleset) -> void:
 	var shop := rules.has(Ruleset.SHOP)
-	var board_x := SHOP_BOARD_X if shop else SHOPLESS_BOARD_X
-	var medallion_x := SHOP_MEDALLION_X if shop else SHOPLESS_MEDALLION_X
-	Rules.BOARD_POS = Vector2(board_x, Rules.BOARD_POS.y)
-	medallion_centers = [Vector2(medallion_x, PLAYER_MEDALLION_Y), Vector2(medallion_x, ENEMY_MEDALLION_Y)]
-	# The bench and the fight button share the row under the board in every
-	# duel, so the button the first duels teach stays where it will always be.
-	var bench_width := Rules.CELL * Rules.RESERVE_CAP
-	var row := bench_width + FIGHT_BENCH_GAP + Rules.FIGHT_RADIUS * 2.0
-	var bench_x := board_x + (Rules.BOARD_SIZE.x - row) * 0.5
-	var fight_x := bench_x + bench_width + FIGHT_BENCH_GAP + Rules.FIGHT_RADIUS
-	Rules.RESERVE_POS = Vector2(bench_x, BENCH_Y)
-	Rules.FIGHT_CENTER = Vector2(fight_x, FIGHT_Y)
+	# Allocate only visible components. These two cases apply to every duel,
+	# including custom rulesets; no opponent or journey index enters the layout.
+	Rules.BOARD_ZOOM = (93.0 if shop else 106.0) / Rules.CELL
+	Rules.BOARD_POS = Vector2(190, 64) if shop else Vector2(216, 58)
+	var x := 68.0 if shop else 95.0
+	medallion_centers = [Vector2(x, 480), Vector2(x, 190)]
+	Rules.RESERVE_POS = Vector2(Rules.BOARD_POS.x + 70, 646)
+	# There is insufficient height for a full-size button below the enlarged
+	# board. Use the space below the shop, clear even of the board's frame.
+	Rules.FIGHT_CENTER = Vector2(1112, 660) if shop else Vector2(Rules.board_rect().end.x + 72, 660)
 	layout_column(rules)
 
 
@@ -492,8 +479,7 @@ static func offer_rect(i: int) -> Rect2:
 static var column_dy := 0.0
 ## Least offset: keeps the awning clear of the round frieze.
 const COLUMN_MIN_DY := 10.0
-## Space kept between the bottom of the column and the screen edge (the fight
-## button now sits under the board, left of the column).
+## Minimum space below the column; layout_column also reserves its fight button.
 const COLUMN_BOTTOM_GAP := 12.0
 
 
@@ -505,8 +491,11 @@ static func layout_column(rules: Ruleset) -> void:
 	var bottom := STALL_RECT.end.y
 	if rules.any_upgrade():
 		bottom = SCROLL_TOP + scroll_length(rules) + 8.0 # lower rod
-	var centred := Rules.BOARD_POS.y + Rules.BOARD_SIZE.y * 0.5 - (top + bottom) * 0.5
+	var centred := Rules.board_rect().get_center().y - (top + bottom) * 0.5
 	var lowest := 720.0 - COLUMN_BOTTOM_GAP - bottom
+	# The ready button uses this column's bottom space. Include the hover
+	# enlargement so the full scroll and button remain distinct targets.
+	lowest = minf(lowest, Rules.FIGHT_CENTER.y - Rules.FIGHT_RADIUS * FIGHT_HOVER_SCALE - 8.0 - bottom)
 	column_dy = maxf(COLUMN_MIN_DY, minf(centred, lowest))
 
 
@@ -563,7 +552,7 @@ static func scroll_length(rules: Ruleset = null) -> float:
 
 ## The three composition cards, centred on the board wherever it stands.
 static func pack_rect(i: int) -> Rect2:
-	return Rect2(Vector2(Rules.BOARD_POS.x + 12 + i * 188, PACK_TOP), Vector2(PACK_CARD_SIZE))
+	return Rect2(Vector2(Rules.board_rect().get_center().x - 276 + i * 188, PACK_TOP), Vector2(PACK_CARD_SIZE))
 
 
 static func difficulty_rect(i: int) -> Rect2:
@@ -591,7 +580,7 @@ static func pack_token_radius(n: int) -> float:
 
 
 static func charge_pos(i: int) -> Vector2:
-	return Vector2(640 + (i - 1) * 64, 584)
+	return Vector2(Rules.board_rect().end.x + 80, 330 + (i - 1) * 64)
 
 
 # --- Drawing ------------------------------------------------------------------------
@@ -618,7 +607,7 @@ func _layer_key(layer_name: String) -> Variant:
 		"spotlight_mask":
 			return true # retained mesh; only shader parameters change
 		"panels":
-			return [game.phase, game.round_num, _wizard_key(game.enemy), _wizard_key(game.player)]
+			return [game.phase, game.round_num, medallion_centers.duplicate(), _wizard_key(game.enemy), _wizard_key(game.player)]
 		"shop":
 			return _shop_key()
 	return null
@@ -626,7 +615,7 @@ func _layer_key(layer_name: String) -> Variant:
 
 func _wizard_key(state: WizardState) -> Array:
 	var key := [state.max_hp, displayed_hp(state), displayed_gold(state), _wizard_pulse(state.team), state.harvest_total(),
-		state.start_charges()]
+		state.start_charges(), state.rules.has(Ruleset.SHOP), state.can_cast()]
 	if game.battle != null:
 		var spell: ShiftSpell = game.battle.spells[state.team]
 		key.append_array([spell.charges, spell.progress()])
@@ -637,7 +626,7 @@ func _shop_key() -> Array:
 	var player: WizardState = game.player
 	var key := [game.shop_out, game.phase, player.gold, player.offers.duplicate(), player.locked.duplicate(),
 		game.drag != null, game.shop_drag_index, player.can_reroll(), player.field_count(), game.enemy_preparing,
-		player.upgrades.duplicate(), game.scroll_open]
+		player.upgrades.duplicate(), game.scroll_open, column_dy, Rules.FIGHT_CENTER]
 	if smoothstep(0.0, 1.0, float(game.shop_out)) >= 1.0:
 		return key # off screen: nothing else shows
 	var mouse := get_global_mouse_position()
@@ -701,7 +690,7 @@ func _draw_layer(layer_name: String, layer: CanvasItem) -> void:
 				# purchased or placed on the bench until the mouse is released.
 				var p: Vector2 = game.shop_drag_position
 				Shapes.circle(_ci, p + Vector2(4, 10), 22, Color(0, 0, 0, 0.3))
-				Icons.token(_ci, game.drag.form_id, p, Rules.BODY_RADIUS * Rules.CELL * 1.1, 0, true)
+				Icons.token(_ci, game.drag.form_id, p, Rules.BODY_RADIUS * Rules.CELL * Rules.BOARD_ZOOM * 1.1, 0, true)
 		"spotlight_mask":
 			game.spotlight.draw_mask(_ci)
 		"spotlight_glow":
@@ -719,7 +708,7 @@ func _draw_learning_cast_hint() -> void:
 		return
 	# Real time: the duel may be stopped while the cast waits.
 	var t := Time.get_ticks_msec() / 1000.0
-	var p: Vector2 = Rules.BOARD_POS + unit.position
+	var p: Vector2 = Rules.board_to_screen(unit.position)
 	Icons.shift_reticle(_ci, p, 22, t, unit.team == 0, true)
 	Icons.wand(_ci, p + Vector2(36, -40 + sin(t * 3.0) * 6), 18)
 
@@ -850,12 +839,15 @@ func _hat_position(team: int) -> Vector2:
 ## opponent's portrait, otherwise the hat of the difficulty (its level shows on
 ## hover during the choice).
 func _draw_enemy_hat() -> void:
+	_medallion_transform(1)
 	var impact := _wizard_pulse(1).x
 	if game.opponent >= 0:
 		var id: String = OpponentDB.get_opponent(game.opponent).id
 		Icons.opponent(_ci, id, _hat_position(1) + Vector2(0, 2), 26 * (1.0 + impact * 0.12), Time.get_ticks_msec() / 1000.0)
+		Shapes.set_transform(_ci, Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	Icons.difficulty_hat(_ci, shown_difficulty(), _hat_position(1) + Vector2(0, 5), 26 * (1.0 + impact * 0.12), Time.get_ticks_msec() / 1000.0)
+	Shapes.set_transform(_ci, Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## A wizard's medallion: its portrait in a disc ringed in its team colour and
@@ -863,6 +855,7 @@ func _draw_enemy_hat() -> void:
 ## hearts on arcs above, its charge crystals below and its gold on the right.
 func _draw_wizard(state: WizardState) -> void:
 	var team := state.team
+	_medallion_transform(team)
 	var pulse := _wizard_pulse(team)
 	var impact := pulse.x
 	var coin_pulse := pulse.y
@@ -876,14 +869,14 @@ func _draw_wizard(state: WizardState) -> void:
 		Icons.wizard_hat(_ci, hat_pos + Vector2(0, -2), 29 * (1.0 + impact * 0.12), team)
 	var shown_hp := displayed_hp(state)
 	for i in state.max_hp:
-		Icons.wizard_heart(_ci, heart_pos(team, i, state.max_hp), 8, clampf(shown_hp - i, 0.0, 1.0))
+		Icons.wizard_heart(_ci, _medallion_local(team, heart_pos(team, i, state.max_hp)), 8, clampf(shown_hp - i, 0.0, 1.0))
 	# Spell charges (live in combat; the starting charges otherwise), for a
 	# wizard who casts in this duel.
 	var spell: ShiftSpell = null
 	if game.battle != null:
 		spell = game.battle.spells[team]
 	for i in (Rules.MAX_CHARGES if state.can_cast() else 0):
-		var p := crystal_pos(team, i)
+		var p := _medallion_local(team, crystal_pos(team, i))
 		var count: int = spell.charges if spell else state.start_charges()
 		var filled: bool = count > i
 		var prog := 0.0
@@ -891,9 +884,10 @@ func _draw_wizard(state: WizardState) -> void:
 			prog = spell.progress()
 		Icons.charge_crystal(_ci, p, 14, filled, prog)
 	if not state.rules.has(Ruleset.SHOP):
+		Shapes.set_transform(_ci, Vector2.ZERO, 0.0, Vector2.ONE)
 		return # no gold before the journey introduces the shop
 	# The gold pill: the purse, its count and, for the player, the next income.
-	var coin := gold_pos(team)
+	var coin := _medallion_local(team, gold_pos(team))
 	var gold := str(displayed_gold(state))
 	var width := 46.0 + gold.length() * 16.0
 	var next_income := -1
@@ -913,6 +907,7 @@ func _draw_wizard(state: WizardState) -> void:
 		var at := coin + Vector2(24 + gold.length() * 16.0, 0)
 		Icons.coin(_ci, at + Vector2(8, 0), 7)
 		_ci.draw_string(font, at + Vector2(17, 6), "+" + str(next_income), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.8, 0.5, 0.7))
+	Shapes.set_transform(_ci, Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_loss_rewards() -> void:
@@ -1087,7 +1082,7 @@ func _draw_round_frieze() -> void:
 	var current := maxi(1, game.round_num)
 	var winners: Array[int] = game.round_winners
 	var k := smoothstep(0.0, 1.0, frieze_time / FRIEZE_SLIDE)
-	var center := Vector2(Rules.BOARD_POS.x + Rules.BOARD_SIZE.x * 0.5, FRIEZE_Y) + Vector2(FRIEZE_STEP * (1.0 - k), 0)
+	var center := Vector2(Rules.board_rect().get_center().x, FRIEZE_Y) + Vector2(FRIEZE_STEP * (1.0 - k), 0)
 	# The oldest pip fades out while the frieze slides.
 	var oldest := maxi(1, current - FRIEZE_PAST - (1 if k < 1.0 else 0))
 	Shapes.line(_ci, center - Vector2((current - oldest) * FRIEZE_STEP, 0),
@@ -1508,9 +1503,9 @@ func _draw_enemy_preparation() -> void:
 		return
 	for c in game.enemy.fielded():
 		if game.enemy_is_moving(c):
-			var p: Vector2 = game.enemy_display_position(c) + Rules.BOARD_POS
-			Icons.token(_ci, c.form_id, p, Rules.BODY_RADIUS * Rules.CELL, 1)
-			Icons.merge_stars(_ci, p + Vector2(0, -32), c.stars)
+			var p: Vector2 = Rules.board_to_screen(game.enemy_display_position(c))
+			Icons.token(_ci, c.form_id, p, Rules.BODY_RADIUS * Rules.CELL * Rules.BOARD_ZOOM, 1)
+			Icons.merge_stars(_ci, p + Vector2(0, -32) * Rules.BOARD_ZOOM, c.stars)
 	if game.enemy_action.is_empty():
 		return
 	var action: Dictionary = game.enemy_action
@@ -1531,8 +1526,10 @@ func _draw_combat_hud() -> void:
 	var b: Battle = game.battle
 	if b == null:
 		return
-	# Timer bar above the board.
-	var bar := Rect2(Rules.BOARD_POS + Vector2(0, -34), Vector2(Rules.BOARD_SIZE.x, 10))
+	# Share the upper wooden rim with the capacity gems, leaving the round
+	# frieze unobstructed even when the board uses almost the full height.
+	var bar := Rect2(Rules.board_to_screen(Vector2(0, -8)),
+		Vector2((Rules.BOARD_SIZE.x - 160) * Rules.BOARD_ZOOM, 5 * Rules.BOARD_ZOOM))
 	_ci.draw_rect(bar, Color(0, 0, 0, 0.5))
 	var left := clampf(1.0 - b.time / Rules.COMBAT_TIMEOUT, 0.0, 1.0)
 	var timer_color := Color(0.9, 0.8, 0.5).lerp(Color(1, 0.3, 0.2), 1.0 - left)
@@ -1551,7 +1548,7 @@ func _draw_combat_hud() -> void:
 func _draw_frenzy(b: Battle, bar: Rect2, color: Color) -> void:
 	var step_start := Rules.FRENZY_START + (b.frenzy_level - 1) * Rules.FRENZY_STEP_SECONDS
 	var flash := clampf(1.0 - (b.time - step_start) / 0.55, 0.0, 1.0)
-	var outline := Rect2(Rules.BOARD_POS, Rules.BOARD_SIZE).grow(3.0)
+	var outline := Rules.board_rect().grow(3.0)
 	_ci.draw_rect(outline, Color(color, 0.45 + flash * 0.55), false, 2.0 + flash * 3.0)
 	var bonus := roundi((b.frenzy_multiplier() - 1.0) * 100.0)
 	_ci.draw_string(font, bar.position + Vector2(0, -7), "+%d%%" % bonus,
@@ -1559,7 +1556,7 @@ func _draw_frenzy(b: Battle, bar: Rect2, color: Color) -> void:
 
 
 func _draw_result() -> void:
-	var c := Rules.BOARD_POS + Rules.BOARD_SIZE * 0.5
+	var c := Rules.board_rect().get_center()
 	Shapes.circle(_ci, c, 70, Color(0, 0, 0, 0.55))
 	match int(game.last_result.get("winner", -1)):
 		0:
@@ -1733,3 +1730,13 @@ func _draw_hover_card(info: Dictionary) -> void:
 		Icons.stat_icon(_ci, stats[i][0], sp, 7)
 		_ci.draw_rect(Rect2(sp + Vector2(12, -4), Vector2(80, 8)), Color(0.2, 0.18, 0.22))
 		_ci.draw_rect(Rect2(sp + Vector2(12, -4), Vector2(80 * clampf(stats[i][1], 0.03, 1.0), 8)), Color(0.85, 0.8, 0.6))
+
+
+## Draw compact medallions without changing their artwork. Exposed positions
+## remain screen coordinates so rewards and tutorial spotlights still align.
+func _medallion_transform(team: int) -> void:
+	Shapes.set_transform(_ci, medallion_centers[team] * (1.0 - MEDALLION_SCALE), 0.0, Vector2.ONE * MEDALLION_SCALE)
+
+
+static func _medallion_local(team: int, screen: Vector2) -> Vector2:
+	return medallion_centers[team] + (screen - medallion_centers[team]) / MEDALLION_SCALE

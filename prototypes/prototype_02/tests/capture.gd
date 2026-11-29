@@ -74,7 +74,7 @@ func _ready() -> void:
 		await _shot("map_full")
 		get_tree().quit()
 		return
-	if "--journey-only" in OS.get_cmdline_user_args():
+	if "--journey-only" in OS.get_cmdline_user_args() or "--layout-only" in OS.get_cmdline_user_args():
 		await _capture_journey()
 		get_tree().quit()
 		return
@@ -182,7 +182,7 @@ func _ready() -> void:
 		game._left_release(Hud.offer_rect(0).get_center())
 		var copy: OwnedCreature = game.player.benched()[0]
 		game._left_press(Rules.reserve_slot_rect(copy.slot).get_center())
-		game._left_release(Rules.BOARD_POS + Rules.cell_center(first.cell))
+		game._left_release(Rules.board_to_screen(Rules.cell_center(first.cell)))
 		await _seconds(0.12)
 		await _shot("02a_two_circles" if i == 0 else "02b_manual_star")
 	game.player.offers[0] = "archer"
@@ -238,7 +238,7 @@ func _ready() -> void:
 	await _frames(12)
 	await _shot("03_cast")
 	if not allies.is_empty() and allies[0].alive:
-		get_viewport().warp_mouse(Rules.BOARD_POS + allies[0].position)
+		get_viewport().warp_mouse(Rules.board_to_screen(allies[0].position))
 		await _frames(3)
 		await _shot("03b_hover")
 	await _seconds(5.0)
@@ -317,16 +317,16 @@ func _capture_preparation() -> void:
 	game._advance_enemy_preparation(0.35)
 	game._advance_enemy_preparation(0.15)
 	await _shot("11_enemy_spending_and_placing")
-	get_viewport().warp_mouse(Rules.BOARD_POS + Rules.cell_center(target.cell))
+	get_viewport().warp_mouse(Rules.board_to_screen(Rules.cell_center(target.cell)))
 	await _frames(3)
 	game.set_process(false)
 	game.hover_info = {"owned": target, "form": target.form_id, "team": 0,
-		"pos": Rules.BOARD_POS + Rules.cell_center(target.cell)}
+		"pos": Rules.board_to_screen(Rules.cell_center(target.cell))}
 	await _shot("12_hover_merge_progress")
 	game.hover_info = {}
 	game.set_process(true)
 	game._left_press(Hud.offer_rect(0).get_center())
-	var destination := Rules.BOARD_POS + Rules.cell_center(Vector2i(4, 3))
+	var destination := Rules.board_to_screen(Rules.cell_center(Vector2i(4, 3)))
 	get_viewport().warp_mouse(destination)
 	var motion := InputEventMouseMotion.new()
 	motion.position = destination
@@ -378,7 +378,7 @@ func _capture_forest() -> void:
 			await _seconds(2.0)
 			await _shot("forest_1_cast_hint")
 			var ally: Unit = game.battle.living(0)[0]
-			game._cast_at(Rules.BOARD_POS + ally.position)
+			game._cast_at(Rules.board_to_screen(ally.position))
 			await _seconds(0.3)
 			await _shot("forest_1_transformation")
 		game.new_duel()
@@ -428,7 +428,10 @@ func _capture_map_reveal() -> void:
 ## fight, for screen-layout reviews.
 func _capture_journey() -> void:
 	game.difficulty_progress_path = capture_dir.path_join("journey_progress.cfg")
-	for stage in Journey.stage_count():
+	var stages: Array = range(Journey.stage_count())
+	if "--layout-only" in OS.get_cmdline_user_args():
+		stages = [0, Journey.stage_count() - 1]
+	for stage in stages:
 		game.journey.completed.assign(range(stage))
 		for index in Journey.stage_count():
 			var rule: String = OpponentDB.get_opponent(index).rule
