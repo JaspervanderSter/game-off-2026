@@ -868,6 +868,92 @@ static func opponent(ci: CanvasItem, id: String, p: Vector2, s: float, t: float)
 	OpponentArt.draw(ci, id, p, s, t)
 
 
+# --- Headwear ------------------------------------------------------------------------
+# The player's portrait: the blue hat they start with, then the headwear each
+# island's last opponent hands over (Journey.headwear): the archdruid's druid
+# hat, the king's crown, the archmage's hat. Same units as difficulty_hat.
+
+static func headwear(ci: CanvasItem, kind: String, p: Vector2, s: float, t: float) -> void:
+	match kind:
+		"druid":
+			druid_hat(ci, p, s, t)
+		"crown":
+			crown_headwear(ci, p, s)
+		"archmage":
+			_archmage_hat(ci, p, s, t)
+		_:
+			wizard_hat(ci, p, s, 0)
+
+
+## Where a medallion of radius r centred on c wears `kind`: [centre, scale].
+static func headwear_in_medallion(kind: String, c: Vector2, r: float) -> Array:
+	var k := r / 40.0
+	match kind:
+		"druid":
+			return [c + Vector2(0, 5) * k, 28.0 * k]
+		"crown":
+			return [c + Vector2(0, 3) * k, 30.0 * k]
+		"archmage":
+			return [c + Vector2(0, 5) * k, 26.0 * k]
+	return [c + Vector2(0, -2) * k, 29.0 * k]
+
+
+## The king's crown: five gold points, a ruby, pearls on the tips.
+static func crown_headwear(ci: CanvasItem, p: Vector2, s: float) -> void:
+	var gold := Color("f2c94c")
+	_ellipse(ci, p, s, Vector2(0, 0.56), 0.8, 0.14, Color(0, 0, 0, 0.25))
+	_poly(ci, p, s, [Vector2(-0.75, 0.48), Vector2(0.75, 0.48), Vector2(0.75, -0.27), Vector2(0.43, 0.11),
+		Vector2(0, -0.48), Vector2(-0.43, 0.11), Vector2(-0.75, -0.27)], gold)
+	_poly(ci, p, s, [Vector2(-0.75, 0.48), Vector2(-0.4, 0.48), Vector2(-0.4, 0.14), Vector2(-0.43, 0.11),
+		Vector2(-0.75, -0.27)], gold.darkened(0.15))
+	_poly(ci, p, s, [Vector2(-0.75, 0.3), Vector2(0.75, 0.3), Vector2(0.75, 0.48), Vector2(-0.75, 0.48)], gold.darkened(0.25))
+	for tip in [Vector2(-0.75, -0.3), Vector2(0, -0.52), Vector2(0.75, -0.3)]:
+		_circ(ci, p, s, tip, 0.08, Color("fbf8f0"))
+	_circ(ci, p, s, Vector2(0, 0.21), 0.134, Color("d03040"))
+	_circ(ci, p, s, Vector2(-0.03, 0.18), 0.045, Color(1, 0.8, 0.85))
+	_circ(ci, p, s, Vector2(-0.45, 0.39), 0.06, Color("3a7bd5"))
+	_circ(ci, p, s, Vector2(0.45, 0.39), 0.06, Color("3a7bd5"))
+
+
+const _BARK := Color("6b4a30")
+const _ANTLER := Color("eadbb8")
+const _MOSS := Color("6fa046")
+const _LEAF := Color("9cc65a")
+const _GLOW := Color("c6ff8a")
+
+
+static func _antlers(ci: CanvasItem, p: Vector2, s: float, tines: Array) -> void:
+	for side in [-1.0, 1.0]:
+		for seg in tines:
+			_line(ci, p, s, Vector2(seg[0] * side, seg[1]), Vector2(seg[2] * side, seg[3]), _ANTLER, 0.085)
+
+
+static func _glow_gem(ci: CanvasItem, p: Vector2, s: float, at: Vector2, r: float, t: float) -> void:
+	var pulse := 0.5 + 0.5 * sin(t * 2.0)
+	_circ(ci, p, s, at, r * (2.0 + pulse * 0.4), Color(_GLOW, 0.18))
+	_circ(ci, p, s, at, r, _GLOW)
+	_circ(ci, p, s, at + Vector2(-0.3, -0.3) * r, r * 0.35, Color(1, 1, 1, 0.8))
+
+
+## The archdruid's druid hat (chosen among four, 29 November 2026): bark with
+## a bent tip, a moss band, leaves and a glowing gem, his antlers through it.
+static func druid_hat(ci: CanvasItem, p: Vector2, s: float, t: float) -> void:
+	_antlers(ci, p, s, [[0.3, 0.05, 0.95, -0.62], [0.6, -0.2, 1.1, -0.3], [0.8, -0.44, 0.7, -0.95], [0.95, -0.62, 1.18, -0.85]])
+	_ellipse(ci, p, s, Vector2(0, 0.64), 1.0, 0.2, Color(0, 0, 0, 0.25))
+	_ellipse(ci, p, s, Vector2(0, 0.52), 1.0, 0.21, _BARK.darkened(0.35))
+	_poly(ci, p, s, [Vector2(-0.56, 0.52), Vector2(0.56, 0.52), Vector2(0.26, -0.5), Vector2(0.3, -0.78),
+		Vector2(0.62, -1.1), Vector2(0.1, -0.86), Vector2(-0.12, -0.62)], _BARK)
+	_poly(ci, p, s, [Vector2(-0.56, 0.52), Vector2(-0.22, 0.52), Vector2(-0.02, -0.66), Vector2(-0.12, -0.62)], _BARK.darkened(0.15))
+	for x in [-0.08, 0.18]:
+		_line(ci, p, s, Vector2(x, 0.25), Vector2(x * 0.4 + 0.08, -0.5), _BARK.darkened(0.3), 0.035)
+	_poly(ci, p, s, [Vector2(-0.5, 0.3), Vector2(0.5, 0.3), Vector2(0.57, 0.5), Vector2(-0.57, 0.5)], _MOSS)
+	for i in 6:
+		_circ(ci, p, s, Vector2(-0.62 + i * 0.25, 0.5 + (i % 2) * 0.04), 0.1, _MOSS.darkened(0.12))
+	_ellipse(ci, p, s, Vector2(0.32, 0.26), 0.2, 0.08, _LEAF, -0.5)
+	_ellipse(ci, p, s, Vector2(0.48, 0.18), 0.16, 0.07, _LEAF.darkened(0.15), -1.1)
+	_glow_gem(ci, p, s, Vector2(-0.18, 0.4), 0.08, t)
+
+
 ## Ring polygon of an ellipse, for brims and trims.
 static func _ellipse_points(c: Vector2, rx: float, ry: float, from := 0.0, to := TAU, steps := 24) -> PackedVector2Array:
 	var pts := PackedVector2Array()

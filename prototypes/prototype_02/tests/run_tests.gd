@@ -38,6 +38,7 @@ func _ready() -> void:
 	_test_phase_music()
 	await preload("res://tests/audio_workspace_tests.gd").run(self, check)
 	_test_result_recordings()
+	_test_island_endings()
 	_test_sound_files()
 	_test_round_reset_and_damage()
 	_test_frenzy()
@@ -1155,6 +1156,58 @@ func _test_phase_music() -> void:
 	game.free()
 
 
+## The first victory over an island's last opponent plays its ending and
+## hands over its headwear, which the player then wears; a replay ends on the
+## usual victory.
+func _test_island_endings() -> void:
+	var journey := Journey.new()
+	check(journey.headwear() == "wizard", "the player starts with the blue hat")
+	journey.completed.assign(range(5))
+	check(journey.headwear() == "druid", "the archdruid hands over his druid hat")
+	journey.completed.assign(range(10))
+	check(journey.headwear() == "crown", "the king hands over his crown, which replaces the druid hat")
+	journey.completed.assign(range(15))
+	check(journey.headwear() == "archmage", "the archmage hands over his hat")
+	var progress := "user://island_ending_test_%d.cfg" % OS.get_process_id()
+	var game = load("res://main.tscn").instantiate()
+	game.difficulty_progress_path = progress
+	add_child(game)
+	game.journey.completed.assign(range(9))
+	check(game.journey.finishes_island(9) and not game.journey.finishes_island(8) and not game.journey.finishes_island(4),
+		"only a first victory over an island's last opponent finishes it")
+	var victory: AudioStreamPlayer = Sfx._own_voice("duel/victory")
+	var town: AudioStreamPlayer = Sfx._own_voice("duel/ending_town")
+	victory.stop()
+	town.stop()
+	game.choose_stage(9)
+	game.enemy.hp = 0.0
+	game.battle = Battle.new()
+	game.add_child(game.battle)
+	game._finish_round()
+	check(game.phase == game.Phase.OVER and game.ending.active() and game.ending.island == "town" and game.hud.ending_active,
+		"beating the king the first time plays the town's ending")
+	check(town.playing and not victory.playing and _file_of(town) == "ending_town.ogg",
+		"the ending plays its own music instead of the victory recording")
+	check(game.journey.headwear() == "crown", "the crown is the player's after the king's ending")
+	check(game.hud.map_button_pos().x < 0.0, "the way to the map waits for the ending")
+	game.ending._process(JourneyEnding.MAP_AT.town + 0.1)
+	check(game.hud.map_button_pos() == JourneyEnding.MAP_POS.town, "the ending ends on the map medallion")
+	game.new_duel()
+	check(not game.ending.active() and not game.hud.ending_active and game.position == Vector2.ZERO,
+		"leaving the duel clears the ending")
+	town.stop()
+	Sfx._last_played.erase("duel/victory")
+	game.choose_stage(9)
+	game.enemy.hp = 0.0
+	game.battle = Battle.new()
+	game.add_child(game.battle)
+	game._finish_round()
+	check(not game.ending.active() and victory.playing and not town.playing, "a replayed island boss ends on the usual victory")
+	victory.stop()
+	game.free()
+	DirAccess.remove_absolute(progress)
+
+
 func _test_result_recordings() -> void:
 	var game = load("res://main.tscn").instantiate()
 	game.unlocked_difficulty = Difficulty.ARCHMAGE
@@ -1258,7 +1311,7 @@ func _test_sound_files() -> void:
 	var unknown: Array = []
 	var used := {}
 	for text: String in played:
-		var pattern := RegEx.create_from_string("^" + text.replace("%d", "[0-9]+") + "$")
+		var pattern := RegEx.create_from_string("^" + text.replace("%d", "[0-9]+").replace("%s", "[a-z0-9_]+") + "$")
 		var matches := paths.filter(func(p: String) -> bool: return pattern.search(p) != null)
 		if matches.is_empty():
 			unknown.append(text)

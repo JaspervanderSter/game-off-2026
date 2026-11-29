@@ -136,6 +136,12 @@ var harvest_coins: Array[Dictionary] = []
 var harvest_speed := 1.0
 var harvest_lesson := {} # {team, uid, gold, landed (harvest time)} while shown
 var victory := VictoryFx.new()
+## While an island ending (JourneyEnding) draws the final screen itself, the
+## usual veil, crown and confetti stay off, the player's medallion shows no
+## headwear (the ending carries it) and the map medallion sits at map_button_at
+## (off screen until the ending shows it).
+var ending_active := false
+var map_button_at := Vector2(-1000, -1000)
 ## Seconds since the duel ended (0 outside the game-over screen).
 var over_t := 0.0
 const RETRY_POP_AT := 0.35 # the retry button lands this long after the defeat
@@ -682,6 +688,7 @@ func _draw_layer(layer_name: String, layer: CanvasItem) -> void:
 			_draw_wizard(game.enemy)
 			_draw_wizard(game.player)
 		"base":
+			_draw_player_headwear()
 			_draw_enemy_hat()
 			_draw_round_frieze()
 			match game.phase:
@@ -862,6 +869,16 @@ func _hat_position(team: int) -> Vector2:
 	return medallion_centers[team] + shake
 
 
+## The player's headwear: the blue hat, then the trophy of the last island
+## finished (Journey.headwear). Some trophies animate, so it is drawn every frame.
+func _draw_player_headwear() -> void:
+	if ending_active:
+		return
+	var kind: String = game.journey.headwear()
+	var place := Icons.headwear_in_medallion(kind, _hat_position(0), MEDALLION_RADIUS * (1.0 + _wizard_pulse(0).x * 0.12))
+	Icons.headwear(_ci, kind, place[0], place[1], Time.get_ticks_msec() / 1000.0)
+
+
 ## The opponent animates, so it is drawn every frame above its panel: a journey
 ## opponent's portrait, otherwise the hat of the difficulty (its level shows on
 ## hover during the choice).
@@ -892,8 +909,6 @@ func _draw_wizard(state: WizardState) -> void:
 	Shapes.circle(_ci, hat_pos, r - 3, Color(Icons.team_color(team), 0.16))
 	Shapes.arc(_ci, hat_pos, r, 0, TAU, 40, Icons.team_color(team), 3.0, true)
 	Shapes.arc(_ci, hat_pos, r + 4, 0, TAU, 40, Icons.GOLD, 1.5, true)
-	if team == 0:
-		Icons.wizard_hat(_ci, hat_pos + Vector2(0, -2), 29 * (1.0 + impact * 0.12), team)
 	var shown_hp := displayed_hp(state)
 	for i in state.max_hp:
 		Icons.wizard_heart(_ci, _medallion_local(team, heart_pos(team, i, state.max_hp)), 8, clampf(shown_hp - i, 0.0, 1.0))
@@ -1730,6 +1745,8 @@ func _draw_pack_choice() -> void:
 
 
 func _draw_game_over() -> void:
+	if ending_active:
+		return
 	_ci.draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(0, 0, 0, 0.6))
 	var won: bool = game.player.hp > 0
 	if won:
@@ -1759,6 +1776,8 @@ func retry_ready() -> bool:
 
 ## The island medallion: centred under the crown, left of the retry after a defeat.
 func map_button_pos() -> Vector2:
+	if ending_active:
+		return map_button_at
 	return RESTART_POS - RETRY_OFFSET if retry_offered() else RESTART_POS
 
 

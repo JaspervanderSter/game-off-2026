@@ -35,7 +35,7 @@ shell with its sources. Ordinary Web exports need no additional step. See
 | Action | Control |
 | --- | --- |
 | Open the journey | Click the island medallion under the title (or Enter): the camera pans down to the islands. A click or key during the title's animation finishes it |
-| Return to the map after a duel | Click the island medallion under the crown or skull |
+| Return to the map after a duel | Click the island medallion under the crown or skull (after an island's ending, under the board) |
 | Retry a lost duel | Click the opponent's medallion with the gold circular-arrow badge, right of the island medallion under the skull: the same opponent again, from the team choice. Victories show no retry |
 | Pick a stage | Click an unlocked opponent on an island; Tab / arrow keys and Enter also work |
 | Return to the title | Esc on the map: the camera pans back up to the title |
@@ -175,6 +175,27 @@ down):
 ```
 godot --path . --headless --script res://tools/make_cloud_whoosh.gd
 ```
+
+## Island endings (29 November 2026)
+
+The first time the player beats an island's last opponent, that opponent
+hands over its headwear, which becomes the player's portrait in the duel
+medallion from then on (`Journey.headwear`, derived from the saved progress):
+the blue hat, then the archdruid's druid hat, the king's crown and the
+archmage's hat, each replacing the one before. The ending (`JourneyEnding`)
+replaces the usual victory screen and grows from island to island:
+
+| Island | Ending | Headwear lands |
+| --- | --- | --- |
+| Forest | Short bow: the archdruid steps out of his medallion, bows, lifts his hat and sends it onto the player's medallion; the blue hat tumbles away | 3.1 s |
+| Town | Full bow: the king does the same with a build-up (sparks gathering, the medallion's beating call), a held breath, then confetti | 6.8 s |
+| School | Guard of honour: the medallion rises to the centre, the fourteen beaten opponents rise from the ground around it, a march with spotlights and a pillar of light; the archmage throws his hat high, it falls into the light; fireworks and cheering | 7.0 s |
+
+Each ending plays its own music, then shows the island medallion under the
+board, which leads back to the map. A replayed island boss ends on the usual
+victory. The bosses draw without their headwear through
+`OpponentArt.draw_bare`. `tools/journey_endings.tscn` plays the three endings
+from their last fight (keys 1 to 3, Space replays), with its own progress file.
 
 ## Screen layout (21 November 2026)
 
@@ -647,6 +668,9 @@ are copied back into the project's `default/sfx/` and `default/music/` folders.
 | `duel/heart_break` | effects | A half-heart breaks after a lost round |
 | `duel/victory` | effects | Final duel victory |
 | `duel/defeat` | effects | Final duel defeat |
+| `duel/ending_forest` | effects | The forest's ending: the archdruid hands over his druid hat (lands at 3.1 s) |
+| `duel/ending_town` | effects | The town's ending: the king hands over his crown (lands at 6.8 s) |
+| `duel/ending_school` | effects | The end of the journey: the archmage's hat lands at 7.0 s, then fireworks |
 
 Playback details that replacement sounds should allow for, with the shipped
 settings:
@@ -673,6 +697,12 @@ Intermediate rounds and draws play neither recording; heart and coin effects
 provide round feedback. Each recording plays once at its original pitch and is
 `protected`, so effects cannot cut it. Music has faded out during resolution
 and stays silent at game over.
+
+The first victory over an island's last opponent plays that island's ending
+music (`duel/ending_<island>`) instead of `duel/victory`, timed to its ending
+(see "Island endings"). The three cues are synthesised and baked by
+`tools/make_ending_music.gd` (score in `tools/ending_music.gd`, synthesiser in
+`tools/ending_synth.gd`); rerun it after changing them.
 
 ### Sounds restored (21 November 2026)
 

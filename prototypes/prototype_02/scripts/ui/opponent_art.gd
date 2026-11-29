@@ -13,6 +13,8 @@ const GOLD := Color("e3b23c")
 static var _ci: CanvasItem
 static var _p := Vector2.ZERO
 static var _s := 1.0
+## True while draw_bare leaves off the headwear a boss hands the player.
+static var _bare := false
 
 
 static func draw(ci: CanvasItem, id: String, p: Vector2, s: float, t: float) -> void:
@@ -184,6 +186,8 @@ static func _swamp_witch(t: float) -> void:
 static func _archdruid(t: float) -> void:
 	_retained_archdruid_0(t)
 	_retained_archdruid_1(t)
+	if not _bare:
+		_retained_archdruid_2(t)
 
 
 # --- Town ----------------------------------------------------------------------------
@@ -236,6 +240,12 @@ static func _court_mage(t: float) -> void:
 
 
 static func _king() -> void:
+	_king_body()
+	if not _bare:
+		_headwear("king", 0.0)
+
+
+static func _king_body() -> void:
 	_robe(Color("a82a2a"), 18, 32, 62)
 	_rect(42, 66, 16, 44, GOLD)
 	_ell(50, 65, 21, 6, Color("fbf8f0"))
@@ -247,8 +257,6 @@ static func _king() -> void:
 	_head()
 	_poly(_q(37, 52, 50, 76, 63, 52) + _q(63, 52, 50, 60, 37, 52), Color("7a4a2a"))
 	_eyes(49)
-	_poly([36, 40, 64, 40, 64, 26, 58, 33, 50, 22, 42, 33, 36, 26], Color("f2c94c"))
-	_circ(50, 35, 2.5, Color("d03040"))
 
 
 # --- School --------------------------------------------------------------------------
@@ -290,11 +298,44 @@ static func _teacher(t: float) -> void:
 	_retained_teacher_2(t)
 
 
+## The headwear each island's last opponent hands the player (Icons.headwear
+## kind), "" for the others.
+static func headwear_of(id: String) -> String:
+	return {"archdruid": "druid", "king": "crown", "archmage": "archmage"}.get(id, "")
+
+
+## That opponent drawn without the headwear it hands over.
+static func draw_bare(ci: CanvasItem, id: String, p: Vector2, s: float, t: float) -> void:
+	_bare = true
+	draw(ci, id, p, s, t)
+	_bare = false
+
+
+## Where its headwear sits on a figure drawn at p with scale s: [centre,
+## scale] for Icons.headwear.
+static func headwear_place(id: String, p: Vector2, s: float) -> Array:
+	_p = p
+	_s = s
+	if id == "king":
+		return [_v(50, 33.3), _k(18.7)]
+	if id == "archdruid":
+		var big := _k(25)
+		return [_v(50, 39) - Vector2(0, 0.5 * big), big]
+	var r := _k(21)
+	return [_v(50, 42) - Vector2(0, 0.52 * r), r]
+
+
+static func _headwear(id: String, t: float) -> void:
+	var place := headwear_place(id, _p, _s)
+	Icons.headwear(_ci, headwear_of(id), place[0], place[1], t)
+
+
 static func _archmage(t: float) -> void:
 	_retained_archmage_0(t)
 	_retained_archmage_1(t)
 	_retained_archmage_2(t)
-	_retained_archmage_3(t)
+	if not _bare:
+		_retained_archmage_3(t)
 
 
 ## Retained map portraits keep static sections in their original depth order.
@@ -315,6 +356,7 @@ static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array
 		"archdruid":
 			animated.append(_retained_section(parent, clock, _retained_archdruid_0))
 			_retained_section(parent, clock, _retained_archdruid_1)
+			animated.append(_retained_section(parent, clock, _retained_archdruid_2))
 		"merchant":
 			_retained_section(parent, clock, func(_t: float): _merchant())
 		"innkeeper":
@@ -326,7 +368,8 @@ static func build_retained(parent: Node2D, id: String, clock: Callable) -> Array
 			animated.append(_retained_section(parent, clock, _retained_court_mage_1))
 			_retained_section(parent, clock, _retained_court_mage_2)
 		"king":
-			_retained_section(parent, clock, func(_t: float): _king())
+			_retained_section(parent, clock, func(_t: float): _king_body())
+			_retained_section(parent, clock, func(t: float): _headwear("king", t))
 		"apprentice":
 			_retained_section(parent, clock, _retained_apprentice_0)
 			animated.append(_retained_section(parent, clock, _retained_apprentice_1))
@@ -399,16 +442,15 @@ static func _retained_archdruid_1(_t: float) -> void:
 	_head(50, 14, Color("e8c49a"))
 	_poly(_q(37, 54, 50, 98, 63, 54), Color("b8c9a0"))
 	_eyes(49, Color("c6ff8a"), 2.4)
-	var antler := Color("eadbb8")
-	for side in [-1, 1]:
-		_seg(50 - 8 * side, 38, 50 - 16 * side, 18, antler, 3)
-		_seg(50 - 12 * side, 28, 50 - 23 * side, 25, antler, 3)
-		_seg(50 - 14 * side, 22, 50 - 11 * side, 12, antler, 3)
 	_ell(73, 56, 6, 8, Color("8a6a4a"))
 	_circ(71, 53, 2.3, Color.WHITE)
 	_circ(75.5, 53, 2.3, Color.WHITE)
 	_circ(71, 53, 1, INK)
 	_circ(75.5, 53, 1, INK)
+
+## His druid hat, the forest's trophy (Icons.druid_hat).
+static func _retained_archdruid_2(t: float) -> void:
+	_headwear("archdruid", t)
 
 static func _retained_court_mage_0(_t: float) -> void:
 	_robe(Color("8e1f3a"))

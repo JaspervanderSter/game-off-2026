@@ -91,6 +91,20 @@ func save(config: ConfigFile) -> void:
 	config.set_value("journey", "introduced", introduced)
 	config.set_value("journey", "lessons_done", lessons_done)
 
+## The player's headwear: the blue "wizard" hat, then the headwear the last
+## opponent of the furthest finished island handed over (OpponentArt.headwear_of).
+func headwear() -> String:
+	var kind := "wizard"
+	for index in stage_count():
+		if OpponentDB.is_boss(index) and index in completed:
+			kind = OpponentArt.headwear_of(OpponentDB.get_opponent(index).id)
+	return kind
+
+## True when beating opponent `index` now finishes its island for the first
+## time: its ending plays (JourneyEnding) instead of the usual victory.
+func finishes_island(index: int) -> bool:
+	return index >= 0 and index < stage_count() and OpponentDB.is_boss(index) and index not in completed
+
 func record_win() -> void:
 	if available(selected) and selected not in completed:
 		completed.append(selected)

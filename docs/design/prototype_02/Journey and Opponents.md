@@ -68,8 +68,9 @@ Visual descriptions used by the procedural drawings (`Icons.opponent`):
 - **Druid:** green hooded robe, white beard, crown of leaves, leafy staff.
 - **Swamp witch:** ragged dark-teal robe, crooked hat with a red mushroom, pale
   green skin, a snake and a glowing potion.
-- **Archdruid:** bark cloak with moss, antlers, long moss beard, glowing green
-  eyes, an owl on the shoulder, a pale green aura.
+- **Archdruid:** bark cloak with moss, a druid hat (bark, bent tip, moss band,
+  leaves, a glowing gem) with his antlers through it, long moss beard, glowing
+  green eyes, an owl on the shoulder, a pale green aura.
 - **Merchant:** headscarf, blue dress with an apron, a large gold coin and a purse.
 - **Innkeeper:** bald, moustache, round belly, apron, a foaming tankard.
 - **Thief:** slate hood, black eye mask, dagger and a bag of gold.
@@ -87,6 +88,18 @@ Visual descriptions used by the procedural drawings (`Icons.opponent`):
 
 The apprentice, adept and archmage wear the three existing difficulty hats, now
 with the whole character under them.
+
+## Island endings and the player's headwear — 29 November 2026
+
+Each island's last opponent hands over its headwear the first time the player
+beats it: the archdruid's druid hat, the king's crown, the archmage's hat. It
+becomes the player's portrait in the duel medallion, replacing the previous
+one (the blue hat at first), in every later duel. The handover is the island's
+ending, which grows from island to island: a short bow in the forest, a full
+bow with a build-up in the town, and a guard of honour of the fourteen beaten
+opponents with fireworks after the archmage. Each has its own music. Replays
+end on the usual victory. Details in [[Prototype 02]] (decision log, 29
+November 2026).
 
 ## Forest learning encounters — revised 20 November 2026
 

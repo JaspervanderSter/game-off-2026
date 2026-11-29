@@ -101,6 +101,8 @@ var alternate_audio: Node
 ## The HTML loading screen owns the one Web launch click and white transition.
 var web_title_pending := false
 var _web_title_callback: JavaScriptObject
+## An island's ending, over the duel screen (JourneyEnding).
+var ending: JourneyEnding
 
 
 func inspection_available() -> bool:
@@ -146,6 +148,10 @@ func _ready() -> void:
 	hud.z_index = 20
 	add_child(hud)
 	spotlight.warm_up(self) # the hud stays hidden until a duel
+	ending = JourneyEnding.new()
+	ending.game = self
+	ending.z_index = 25
+	add_child(ending)
 	var top := CanvasLayer.new()
 	top.layer = 10
 	add_child(top)
@@ -278,6 +284,7 @@ func new_duel(show := true, to_map := true) -> void:
 	hud.clear_loss_rewards()
 	hud.clear_harvest()
 	hud.clear_victory()
+	ending.stop()
 	phase = Phase.DIFFICULTY
 	journey.selected = -1
 	# Discovery is presented by the map, without the obsolete hidden hat reveal.
@@ -631,8 +638,14 @@ func _finish_round() -> void:
 		enemy.hp = maxf(0, enemy.hp)
 		phase = Phase.OVER
 		music.transition_to("")
+		# The first victory over an island's last opponent plays its ending.
+		var island_finished := player.hp > 0 and journey.finishes_island(opponent)
 		if player.hp > 0:
 			_unlock_next_difficulty()
+		if island_finished:
+			ending.play(Journey.ENVIRONMENTS[OpponentDB.zone(opponent)])
+			return
+		if player.hp > 0:
 			hud.begin_victory()
 		Sfx.play("duel/defeat" if player.hp == 0 else "duel/victory")
 	else:

@@ -636,6 +636,52 @@ the engine with the game's assets, led to the title island:
   same size under the skull, and lands 0.35 s after the defeat with a small
   overshoot.
 
+### 29 November 2026 — island endings and the player's headwear
+
+- The game had no ending. Direction agreed earlier with the user: once beaten,
+  the archmage gives the player his hat, which becomes the player's portrait in
+  the duel medallion (replacing the blue hat; playtest point 17). The user
+  wants the moment to weigh: its own music, many visual effects, a build-up of
+  tension rather than a one-frame swap, then an image worthy of an ending.
+- Four proposals ran in the real game, each from the archmage's last heart
+  breaking, each with its own synthesised cue that peaks as the hat lands:
+  1. **The bow:** he steps out of his medallion onto the board, bows to the
+     player, lifts his hat, which rises and gathers sparks; a held breath; it
+     flies onto the player's medallion, in place (6.8 s). Confetti, rays.
+  2. **The stars:** night falls; his hat flies into the sky and becomes a
+     constellation that sky stars stream into; it collapses into a star that
+     falls onto the player's medallion, raised to the centre (6.2 s). Stardust
+     and shooting stars; the constellation re-forms faintly above.
+  3. **The metamorphosis:** the hat leaves his portrait and spins over the
+     board; the player's creatures orbit it, shapeshifting faster and faster;
+     the vortex swallows the medallion and bursts (5.4 s): the blue hat has
+     become the archmage's, the creatures are thrown home and the medallion
+     returns to its place in the duel screen.
+  4. **The guard of honour:** the medallion rises to the centre; the fourteen
+     beaten opponents rise from the ground around it, the archmage at the top;
+     a march, spotlights and a pillar of light; he throws his hat high and it
+     falls into the light (7.0 s); fireworks and cheering.
+- **Decided: every island ends, not only the journey.** The first victory over
+  each island's last opponent plays an ending in which that opponent hands over
+  its headwear, which replaces the player's: the archdruid's druid hat after the
+  forest, the king's crown after the town, the archmage's hat after the school.
+  The endings grow from island to island: the forest plays a **short bow**
+  (about 3 s to the landing, no build-up, no confetti), the town the **full
+  bow** (proposal 1), the school the **guard of honour** (proposal 4). In the
+  guard of honour, the archdruid and the king appear with their headwear, as on
+  the map.
+- The archdruid had antlers and no hat; he now wears a druid hat, chosen among
+  four drawn proposals (antlers through a bark hat; a hat of leaves with an
+  acorn; a moss hat with a mushroom; a twig circlet): **a bark hat with a bent
+  tip, a moss band, leaves and a glowing gem, his antlers through it.**
+- The player always wears the latest headwear won, in every later duel,
+  replays included; it follows the saved progress. A replayed island boss ends
+  on the usual victory. Each ending ends on the island medallion under the
+  board, which leads back to the map.
+- Rejected: the stars and the metamorphosis; the same bow for the forest and
+  the town; the crown stacked on the druid hat; headwear depending on the
+  island being played; a chooser between won headwear.
+
 ## Playtest plan and completion criteria
 
 The expected audience includes jam players trying other participants' games, as
