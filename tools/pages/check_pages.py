@@ -7,6 +7,8 @@ import re
 
 from page_theme import STYLESHEET
 from player_reference import render_reference
+from character_reference import character_facts, render_facts
+from itch_card import render_itch_card
 
 DOCS = STYLESHEET.parent.parent
 
@@ -72,6 +74,18 @@ def check():
     for marker, reference in render_reference().items():
         if reference not in player_guide:
             errors.append(f"Player guide: stale generated reference {marker}; rebuild resources")
+    character_guide = (DOCS / "design/character_pngs/Character Guide.html").read_text(encoding="utf-8")
+    facts, names, chances = character_facts()
+    for key, fact in facts.items():
+        if render_facts(key, fact, names, chances) not in character_guide:
+            errors.append(f"Character guide: stale stats, ability or island routes for {key}")
+    if 'Stats &amp; school outcomes' in character_guide:
+        errors.append("Character guide: obsolete external stats link")
+    if render_itch_card() not in (DOCS / "index.html").read_text(encoding="utf-8"):
+        errors.append("Homepage: stale cover; rebuild the resources")
+    for path, (_, page) in pages.items():
+        if re.search(r'\bAI\b', ' '.join(page.words)):
+            errors.append(f"{path.name}: unwanted AI wording in public text")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Verified {len(pages)} pages: local links, media paths, shared theme and game data.")

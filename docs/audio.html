@@ -155,7 +155,6 @@ figcaption, .caption { margin-top: 10px; }
 .reference-details[open] > summary { margin-bottom: 12px; }
 .reference-details p:last-child { margin-bottom: 0; }
 .manual-creature, .manual-table, .guide-page article { overflow-wrap: anywhere; }
-.guide-page .character-reference { grid-column: 2; margin: 0; font-size: 14px; }
 .site-nav a[aria-current="page"] { color: var(--gold); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .manual-contents ol { padding-left: 22px; margin: 0 0 20px; }
@@ -205,17 +204,30 @@ figcaption, .caption { margin-top: 10px; }
 
 /* Character guide */
 .guide-page main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.guide-page h1, .guide-page h2, .guide-page main > p { grid-column: 1/-1; }
+.guide-page h1, .guide-page h2, .guide-page main > p, .guide-page .page-heading { grid-column: 1/-1; }
 .guide-page h1 { margin-bottom: 0; }
 .guide-page main > p { max-width: 790px; margin: 0 0 16px; color: var(--muted); font-size: 18px; }
 .guide-page h2 { display: flex; align-items: center; gap: 18px; margin: 30px 0 2px; }
 .guide-page h2::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, #b8995f66, transparent); }
 .guide-page article {
-  display: grid; grid-template-columns: 110px minmax(0, 1fr); column-gap: 22px;
+  min-width: 0;
   align-content: start; padding: 26px; break-inside: avoid;
 }
+.character-card > header { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.character-card h3 { margin: 0 0 8px; }
+.guide-page .character-kind { color: var(--muted); font-size: 13px; margin: 0; }
+.character-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.character-stats > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #14162466; }
+.character-stats dt { font-size: 12px; color: var(--muted); }
+.character-stats dd { margin: 0; color: var(--gold); font-size: 19px; font-weight: 600; }
+.guide-page .character-trigger { color: var(--muted); font-size: 14px; }
+.character-routes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; line-height: 1.5; }
+.character-routes caption { text-align: left; color: var(--gold); font-size: 14px; font-weight: 600; padding-bottom: 8px; }
+.character-routes th, .character-routes td { text-align: left; padding: 8px 5px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.character-routes thead { color: var(--gold); }
+.character-routes tbody th { color: var(--muted); font-weight: normal; }
 .guide-page article img {
-  grid-row: 1/span 3; width: 110px; height: 130px; object-fit: contain; padding: 8px;
+  flex: 0 0 100px; width: 100px; height: 112px; object-fit: contain; padding: 8px;
   border-radius: 12px; border: 1px solid #b99bdd44;
   background: radial-gradient(ellipse, #71609840, transparent 72%), var(--night);
   filter: drop-shadow(0 4px 5px #0006);
@@ -272,8 +284,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px
 @media (max-width: 900px) {
   .guide-page main { grid-template-columns: 1fr; max-width: 740px; }
   .guide-page .site-nav { max-width: 740px; }
-  .guide-page article { grid-template-columns: 130px minmax(0, 1fr); }
-  .guide-page article img { width: 130px; height: 144px; }
 }
 @media (max-width: 760px) {
   .site-nav { padding: 20px; gap: 16px; flex-wrap: wrap; }
@@ -296,10 +306,9 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px
   .guide-page main { gap: 18px; }
   .guide-page main > p { font-size: 16px; }
   .guide-page h2 { margin-top: 24px; }
-  .guide-page article { padding: 22px; grid-template-columns: 80px minmax(0, 1fr); column-gap: 18px; }
-  .guide-page article img { width: 80px; height: 96px; grid-row: 1/span 2; }
+  .guide-page article { padding: 18px; }
+  .guide-page article img { flex-basis: 72px; width: 72px; height: 88px; }
   .guide-page h3 { font-size: 23px; }
-  .guide-page article p:last-child { grid-column: 1/-1; }
   .resource-card { padding: 26px; }
   .itch-card { grid-template-columns: 106px minmax(0, 1fr); gap: 14px; }
   .itch-card-name { font-size: 20px; }
@@ -330,7 +339,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px
 }
 
 </style>
-<link rel="stylesheet" href="assets/site.css?v=fdc6df14d580">
+<link rel="stylesheet" href="assets/site.css?v=de2c7f6e963a">
 </head><body class="document-page">
 <nav class="site-nav" aria-label="Site navigation">
 <a class="brand" href="index.html">Shapeshifter Duel</a>

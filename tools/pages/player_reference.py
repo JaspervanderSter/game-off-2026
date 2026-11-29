@@ -2,17 +2,34 @@
 import ast
 import base64
 import html
+import io
 from pathlib import Path
 import re
+import tokenize
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def constant(source, name):
-    match = re.search(r"^const " + name + r"(?:\s*:\s*[^=\n]+)?\s*(?::=|=)\s*([\[{].*?^[\]}]|[^\n]+)", source, re.M | re.S)
+    match = re.search(r"^const " + name + r"(?:\s*:\s*[^=\n]+)?\s*(?::=|=)\s*", source, re.M)
     if not match:
         raise ValueError(f"Missing game constant: {name}")
-    literal = match.group(1)
+    remainder = source[match.end():]
+    lines = remainder.splitlines()
+    literal = lines[0]
+    if remainder.startswith(("[", "{")):
+        depth = 0
+        for token in tokenize.generate_tokens(io.StringIO(remainder).readline):
+            if token.type != tokenize.OP:
+                continue
+            if token.string in "[{(":
+                depth += 1
+            elif token.string in "]})":
+                depth -= 1
+                if depth == 0:
+                    row, column = token.end
+                    literal = "\n".join(lines[:row - 1] + [lines[row - 1][:column]])
+                    break
     # Opponent data references rule IDs; retain their names as plain strings.
     literal = re.sub(r"Ruleset\.([A-Z_]+)", lambda m: repr(m.group(1).lower()), literal)
     literal = re.sub(r"\b(true|false)\b", lambda m: m.group().title(), literal)

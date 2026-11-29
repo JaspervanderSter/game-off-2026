@@ -75,6 +75,10 @@ code and data through `res://`. It produces 144 reference PNGs under
 `docs/design/character_pngs/64/` and `512/`; these are generated files, not new
 artwork to version. The builder reads `Character Guide.md` in that directory and
 embeds the 24 large character illustrations in `Character Guide.html`.
+`character_reference.py` reads current stats, ability values and each island's
+transformation probabilities. Trigger descriptions follow `Unit` and `Battle`;
+review them after behaviour changes. The builder regenerates the Markdown body
+with the same facts; maintain display names in its creature headings.
 
 See `docs/design/character_pngs/README.md` for reference sizes and ZIP packaging.
 The resources homepage, `docs/index.html`, is maintained directly.
@@ -104,7 +108,8 @@ Keep the original tutorial as the source for the five-step workflow.
 The review date in `page_theme.py` records an actual editorial check, not each
 build's date. Update it only after reviewing the content. `docs/assets/site.js`
 is embedded by the builders for standalone use; it opens folded references when
-following direct creature links. The character guide links back to these stats.
+following direct creature links. The character guide contains its own full stats,
+ability triggers and island outcomes, with no separate stats link.
 The art page keeps the original November exploration request folded and labelled
 as historical context, separately from refreshed artwork and recordings.
 
@@ -114,7 +119,7 @@ public entry point for both Windows downloads; do not hardcode temporary CDN
 download URLs. Verify all seven website pages and the local cross-links after changes.
 
 The homepage and audio page use `itch_card.py` for their itch game
-card. The official cover is saved as `assets/itch-cover.jpg` from the game's
+card. The official cover is saved as `assets/itch-cover.png` from the game's
 itch.io page and embedded in the HTML. The homepage's marked card block is
 refreshed automatically. The card links directly to itch.io and stays readable
 without a third-party iframe, which was rate-limited during verification.

@@ -1,67 +1,56 @@
-"""Build a standalone illustrated HTML guide from the character pack's Markdown."""
-
+"""Build the complete character reference from game data and maintained names."""
 from pathlib import Path
 import base64
 import html
-import re
+
+from character_reference import character_facts, render_facts
 from page_theme import REVIEWED, navigation, page_script, refresh_homepage, stylesheet
-from player_reference import constant
 
-PACK = Path(__file__).resolve().parents[2] / "docs/design/character_pngs"
-
-
-def inline(text):
-    text = html.escape(text)
-    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+PACK = Path(__file__).resolve().parents[2] / 'docs/design/character_pngs'
+INTRO = "Recruit fantasy fighters; discover animals through shapeshifting. Forest and Town have smaller rosters and their own transformation routes; School opens all 24 forms."
+BASE = "Base stats before stars, levels, statuses and frenzy. Attack interval is in seconds; range in cells; speed in cells/second. Power damage is before armour."
+TIMING = "Initial delays apply to a fresh fight; targets, stuns and movement can delay activation. Ability cooldowns carry across transformations. Rabbit and Skunk allied-entry bonuses apply from the Archdruid onwards."
+SCALING = "Stars multiply health and basic damage by 1 / 1.8 / 3.24 / 5.832. Temporary levels add 20% per level above one; both bonuses multiply. Cleave, charge, fireball and burn also scale; other power values stay fixed."
 
 
 def build():
-    source = (PACK / "Character Guide.md").read_text(encoding="utf-8")
-    parts = []
-    ids = []
-    card_open = False
-    for block in re.split(r"\n\s*\n", source.strip()):
-        text = " ".join(block.splitlines())
-        if text.startswith("### "):
-            if card_open:
-                parts.append("</article>")
-            form_id = re.search(r"`([^`]+)`", text).group(1)
-            ids.append(form_id)
-            png = (PACK / "512/characters" / f"{form_id}.png").read_bytes()
-            uri = "data:image/png;base64," + base64.b64encode(png).decode()
-            display_name = re.sub(r"\s*\(`[^`]+`\)", "", text[4:])
-            parts.append(f'<article id="character-{form_id}"><img src="{uri}" alt="{html.escape(display_name)}" width="512" height="512">')
-            parts.append(f"<h3>{inline(display_name)}</h3>")
-            parts.append(f'<a class="character-reference" href="../../how-to-play.html#creature-{form_id}">Stats &amp; school outcomes</a>')
-            card_open = True
-        elif text.startswith("## "):
-            if card_open:
-                parts.append("</article>")
-                card_open = False
-            section_id = text[3:].lower().replace(" ", "-")
-            parts.append(f'<h2 id="{section_id}">{inline(text[3:])}</h2>')
-        elif text.startswith("# "):
-            parts.append(f"<h1>{inline(text[2:])}</h1>")
-        else:
-            parts.append(f"<p>{inline(text)}</p>")
-    if card_open:
-        parts.append("</article>")
-    db = PACK.parents[2] / "prototypes/prototype_02/scripts/data/creature_db.gd"
-    expected = set(constant(db.read_text(encoding="utf-8"), "FORMS"))
-    assert len(ids) == len(expected) and set(ids) == expected, "Guide must cover each current form exactly once"
-    page = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shapeshifter Duel — Character Guide</title>
-@@THEME@@</head><body class="guide-page">@@NAV@@<main>""" + "\n".join(parts) + f'<p class="review-date">Checked on {REVIEWED}. <a href="#fantasy-fighters">Fighters</a> · <a href="#animal-forms">Animals</a> · <a href="../../how-to-play.html#network">Island routes</a></p></main>' + page_script("../../") + '</body></html>'
-    page = page.replace("@@THEME@@", stylesheet("../../assets/site.css"))
-    page = page.replace("@@NAV@@", navigation("../../"))
-    target = PACK / "Character Guide.html"
-    target.write_text(page, encoding="utf-8")
+    facts, names, chances = character_facts()
+    parts = [f'<header class="page-heading"><h1>Character guide</h1><p class="lead">{INTRO}</p>',
+             '<p class="related-links"><a href="#fantasy-fighters">Fantasy fighters</a> · <a href="#animal-forms">Animal forms</a></p>',
+             f'<p>{BASE}</p><details class="reference-details"><summary>Timing &amp; scaling</summary><p>{TIMING}</p><p>{SCALING}</p></details>',
+             f'<p class="review-date">Checked on {REVIEWED}.</p></header>']
+    markdown = ['# Character guide', INTRO, BASE, f'**Timing:** {TIMING}', f'**Scaling:** {SCALING}']
+    count = 0
+    for family, heading, section in [('fantasy', 'Fantasy fighters', 'fantasy-fighters'), ('animal', 'Animal forms', 'animal-forms')]:
+        parts.append(f'<h2 id="{section}">{heading}</h2>')
+        markdown.append(f'## {heading}')
+        for key, fact in facts.items():
+            d = fact['data']
+            if d['family'] != family:
+                continue
+            png = (PACK / '512/characters' / f'{key}.png').read_bytes()
+            uri = 'data:image/png;base64,' + base64.b64encode(png).decode()
+            name = html.escape(fact['name'])
+            kind = 'Melee' if d['attack'] == 'melee' else 'Ranged'
+            kind += f' · {d["price"]} gold' if family == 'fantasy' else ' · Animal'
+            parts.append(f'<article class="character-card" id="character-{key}"><header><img src="{uri}" alt="{name}" width="512" height="512"><div><h3>{name}</h3><p class="character-kind">{kind}</p></div></header>{render_facts(key, fact, names, chances)}</article>')
+            markdown.extend([f'### {fact["name"]} (`{key}`)', kind,
+                f'Health {d["hp"]:g} · Damage {d["dmg"]:g} · Attack interval {d["interval"]:g}s · Range {d["range"]:g} · Speed {d["speed"]:g} · Armour {d["armour"]:g}%',
+                f'**Power:** {fact["effect"]}', f'**Trigger:** {fact["trigger"]}',
+                '| Island | ' + ' | '.join(chances) + ' |\n| --- | --- | --- | --- |\n' + '\n'.join(
+                    '| ' + island + ' | ' + ' | '.join(names[dest] for dest in destinations) + ' |' for island, destinations in fact['routes'])])
+            count += 1
+    assert count == len(facts) == 24
+    parts.append('<p class="related-links"><a href="../../how-to-play.html">Game rules</a> · <a href="../../index.html">Project resources</a></p>')
+    page = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shapeshifter Duel - Character Guide</title>
+{stylesheet('../../assets/site.css')}</head><body class="guide-page">{navigation('../../')}<main>{''.join(parts)}</main>{page_script()}</body></html>'''
+    (PACK / 'Character Guide.html').write_text(page, encoding='utf-8')
+    (PACK / 'Character Guide.md').write_text('\n\n'.join(markdown) + '\n', encoding='utf-8')
     refresh_homepage()
-    print(f"Built {target}: {len(ids)} illustrated character descriptions")
+    print(f'Built character guide: {count} complete creature cards (HTML + Markdown)')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     build()

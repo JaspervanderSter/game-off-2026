@@ -7,7 +7,7 @@ For offline sharing, keep the HTML beside the published assets directory. This n
 
 ## The game
 
-An auto-battler where two wizards rewrite the battle, one shapeshift at a time. Recruit a small band of fantasy fighters and place them on a board. They fight automatically; you intervene by transforming allies or enemies into a random new form. A Shield Guardian can become a Rabbit: a new body means a new combat role. The current game is a single-player duel against an AI wizard.
+An auto-battler where two wizards rewrite the battle, one shapeshift at a time. Recruit a small band of fantasy fighters and place them on a board. They fight automatically; you intervene by transforming allies or enemies into a random new form. A Shield Guardian can become a Rabbit: a new body means a new combat role. The current game is a single-player duel against another wizard.
 
 The intended mood is playful, mischievous and a little absurd. Super Auto Pets informs the atmosphere; Teamfight Tactics informs the board and automatic combat. Neither dictates the character style.
 
