@@ -76,6 +76,7 @@ var inspecting := false
 var inspection_info := {}
 var inspection_upgrade := -1
 var inspection_phase := -1
+var inspect_out := 1.0 # HUD button slides above the viewport
 var touch_input := false
 var last_result := {}
 var last_damage := 0.0
@@ -107,7 +108,7 @@ var ending: JourneyEnding
 
 
 func inspection_available() -> bool:
-	return phase in [Phase.PACK, Phase.PREP, Phase.COMBAT] and not map_screen.visible
+	return phase in [Phase.PACK, Phase.PREP] and not map_screen.visible
 
 
 func close_inspection() -> void:
@@ -119,6 +120,7 @@ func close_inspection() -> void:
 func _inspect_at(pos: Vector2) -> void:
 	inspection_upgrade = hud.upgrade_at(pos)
 	inspection_info = {} if inspection_upgrade >= 0 else _hover_at(pos)
+	inspecting = false # One inspection per activation; the selected card stays pinned.
 	if inspection_upgrade < 0 and inspection_info.is_empty():
 		close_inspection()
 
@@ -562,6 +564,7 @@ func start_combat() -> void:
 	if spotlight.rule == FIGHT_LESSON:
 		spotlight.dismiss() # the button did its job: the light goes out at once
 	hud.clear_loss_rewards()
+	close_inspection()
 	battle = Battle.new()
 	battle.position = Rules.BOARD_POS
 	battle.scale = Vector2.ONE * Rules.BOARD_ZOOM
@@ -778,6 +781,7 @@ func board_cell(screen_pos: Vector2) -> Vector2i:
 ## is out except while shopping; the bench is out from the fight to the next shop.
 ## The wand scroll unrolls once the shop has slid in and rolls up as it leaves.
 func _advance_ui(dt: float) -> void:
+	inspect_out = move_toward(inspect_out, 0.0 if inspection_available() and not abandon_asked else 1.0, dt / 0.38)
 	var step := dt / UI_SLIDE_TIME
 	shop_out = move_toward(shop_out, 0.0 if phase == Phase.PREP else 1.0, step)
 	var unrolled := phase == Phase.PREP and shop_out <= 0.0
@@ -927,7 +931,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				cancel_abandon()
 		get_viewport().set_input_as_handled()
 		return
-	if inspecting and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	if (inspecting or not inspection_info.is_empty() or inspection_upgrade >= 0) and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		close_inspection()
 		get_viewport().set_input_as_handled()
 		return
@@ -959,7 +963,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## reacts to a click shows a cursor that says so. Casts on the combat board are
 ## the exception, read by _cast_at and _cast_cursor.
 func _press_target(pos: Vector2) -> Array:
-	if inspection_available() and pos.distance_to(Hud.INSPECT_POS) < Hud.INSPECT_RADIUS:
+	if inspection_available() and pos.distance_to(hud.inspect_button_pos()) < Hud.INSPECT_RADIUS:
 		return ["inspect", -1]
 	if can_abandon() and pos.distance_to(Hud.ABANDON_POS) < Hud.ABANDON_RADIUS:
 		return ["abandon", -1]
@@ -1001,6 +1005,7 @@ func _left_press(pos: Vector2) -> void:
 		if inspecting:
 			close_inspection()
 		else:
+			close_inspection()
 			inspecting = true
 			inspection_phase = phase
 		Sfx.play("ui/click")
@@ -1008,6 +1013,7 @@ func _left_press(pos: Vector2) -> void:
 	if inspecting:
 		_inspect_at(pos)
 		return
+	close_inspection()
 	var index: int = target[1]
 	match target[0]:
 		"lock":
@@ -1181,7 +1187,9 @@ func _merge_feedback(recipient: OwnedCreature, previous_stars: int) -> void:
 ## November 2026).
 func _right_press(pos: Vector2) -> void:
 	if inspecting:
+		close_inspection()
 		return
+	close_inspection()
 	if phase == Phase.PREP and ruleset.has(Ruleset.TRADE):
 		for i in Rules.SHOP_SIZE:
 			if Hud.offer_rect(i).has_point(pos):
@@ -1237,9 +1245,9 @@ func _process(dt: float) -> void:
 	reroll_sense_time = reroll_sense_time + dt if reroll_sensible() else 0.0
 	# Viewport coordinates, like the clicks' event positions.
 	Cursors.show(cursor_at(get_viewport().get_mouse_position()))
-	if inspecting and (phase != inspection_phase or not inspection_available() or abandon_asked):
+	if (inspecting or not inspection_info.is_empty() or inspection_upgrade >= 0) and (phase != inspection_phase or not inspection_available() or abandon_asked):
 		close_inspection()
-	if inspecting:
+	if inspecting or not inspection_info.is_empty() or inspection_upgrade >= 0:
 		hover_info = inspection_info
 	elif touch_input or abandon_asked:
 		hover_info = {}

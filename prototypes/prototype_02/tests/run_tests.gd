@@ -753,6 +753,7 @@ func _test_touch_inspection_and_locks() -> void:
 	game.choose_pack(0)
 	game.shop_out = 0.0
 	game.scroll_open = 1.0
+	game.inspect_out = 0.0
 	game.player.gold = 20
 	game.player.offers.assign(["peasant", "archer", "cleric"])
 	var lock_pos := Hud.offer_lock_rect(1).get_center()
@@ -769,10 +770,12 @@ func _test_touch_inspection_and_locks() -> void:
 	game._left_press(lock_pos)
 	check(not game.player.locked[1], "touch lock also unlocks")
 	game._left_press(Hud.INSPECT_POS)
+	var target_count: int = game.hud.inspection_targets().size()
+	check(target_count > 3, "inspection highlights offers, creatures and available upgrades")
 	game._left_press(Hud.offer_rect(0).get_center())
 	game._left_release(Hud.offer_rect(0).get_center())
 	game._process(0.0)
-	check(game.inspecting and game.hover_info.get("form") == "peasant"
+	check(not game.inspecting and game.hover_info.get("form") == "peasant"
 		and game.player.gold == gold and game.drag == null,
 		"inspection pins an offer's information without buying")
 	game._process(0.0)
@@ -784,14 +787,22 @@ func _test_touch_inspection_and_locks() -> void:
 			upgrade = i
 			break
 	check(upgrade >= 0, "inspection test has an available wand upgrade")
+	game._left_press(lock_pos)
+	game._process(0.0)
+	check(not game.inspecting and game.inspection_info.is_empty() and game.player.locked[1],
+		"next click resumes normal actions and dismisses the pinned tooltip")
 	if upgrade >= 0:
 		var levels: Dictionary = game.player.upgrades.duplicate()
+		game._left_press(Hud.INSPECT_POS)
 		game._left_press(Hud.upgrade_rect(upgrade, game.ruleset).get_center())
-		check(game.hud.hovered_upgrade() == upgrade and game.player.upgrades == levels
+		check(not game.inspecting and game.hud.hovered_upgrade() == upgrade and game.player.upgrades == levels
 			and game.player.gold == gold, "inspection pins the animated upgrade without purchasing")
 	game._left_press(Vector2(4, 4))
 	check(not game.inspecting and game.inspection_info.is_empty() and game.inspection_upgrade == -1,
 		"empty-space tap exits inspection and clears its selection")
+	game._left_press(Hud.INSPECT_POS)
+	game._left_press(Vector2(4, 4))
+	check(not game.inspecting, "an empty-space click also consumes the inspection activation")
 	game._left_press(Hud.INSPECT_POS)
 	game._left_press(Hud.INSPECT_POS)
 	check(not game.inspecting, "magnifier toggles inspection off")
@@ -800,16 +811,22 @@ func _test_touch_inspection_and_locks() -> void:
 	game.enemy_action.clear()
 	if game.enemy.field_count() == 0:
 		game.enemy.add_creature("peasant")
-	game.start_combat()
-	var ally: Unit = game.battle.living(0)[0]
-	game.battle.spells[0].charges = 2
 	game._left_press(Hud.INSPECT_POS)
-	game._left_press(Rules.board_to_screen(ally.position))
-	check(game.inspection_info.get("unit") == ally and game.battle.casts[0] == 0,
-		"combat inspection shows the creature without casting")
-	game.phase = game.Phase.RESOLVE
-	game._process(0.0)
-	check(not game.inspecting, "phase change clears combat inspection")
+	game.start_combat()
+	check(not game.inspecting and not game.inspection_available(), "combat immediately disables inspection")
+	check(game.hud.inspection_targets().is_empty(), "combat has no inspection highlights")
+	game._advance_ui(0.1)
+	check(game.inspect_out > 0.0 and game.inspect_out < 1.0
+		and game.hud.inspect_button_pos().y < Hud.INSPECT_POS.y,
+		"magnifier slides upward through intermediate positions at combat start")
+	game._left_press(Hud.INSPECT_POS)
+	check(not game.inspecting, "departing magnifier cannot intercept combat taps")
+	game._advance_ui(0.4)
+	check(game.hud.inspect_button_pos().y + Hud.INSPECT_RADIUS * 1.1 < 0,
+		"magnifier finishes fully above the viewport")
+	game.phase = game.Phase.PREP
+	game._advance_ui(0.1)
+	check(game.inspect_out > 0.0 and game.inspect_out < 1.0, "magnifier slides back on preparation")
 	game.free()
 
 

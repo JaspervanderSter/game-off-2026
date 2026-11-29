@@ -718,6 +718,7 @@ func _draw_layer(layer_name: String, layer: CanvasItem) -> void:
 		"stall":
 			_draw_stall()
 		"overlay":
+			_draw_inspection_targets()
 			_draw_learning_cast_hint()
 			_draw_merge_lesson()
 			if not game.hover_info.is_empty() and game.drag == null and game.phase != game.Phase.RESOLVE:
@@ -1055,22 +1056,74 @@ func _draw_harvest() -> void:
 
 ## Vector magnifier, with a breathing gold ring while inspection is active.
 func _draw_inspect_button() -> void:
-	if not game.inspection_available() or game.abandon_asked:
+	if game.inspect_out >= 1.0 or game.map_screen.visible:
 		return
+	var p := inspect_button_pos()
 	var active: bool = game.inspecting
-	var hot := INSPECT_POS.distance_to(get_global_mouse_position()) < INSPECT_RADIUS
+	var hot: bool = game.inspection_available() and p.distance_to(get_global_mouse_position()) < INSPECT_RADIUS
 	var r := INSPECT_RADIUS * (1.05 if active or hot else 1.0)
-	Shapes.circle(_ci, INSPECT_POS + Vector2(0, 3), r, Color(0.04, 0.03, 0.06, 0.7))
-	Shapes.circle(_ci, INSPECT_POS, r, Color(0.28, 0.18, 0.38) if active else Color(0.14, 0.1, 0.19))
-	Shapes.arc(_ci, INSPECT_POS, r - 1, 0, TAU, 40, Icons.GOLD, 2.0, true)
-	var lens := INSPECT_POS + Vector2(-4, -4)
+	Shapes.circle(_ci, p + Vector2(0, 3), r, Color(0.04, 0.03, 0.06, 0.7))
+	Shapes.circle(_ci, p, r, Color(0.28, 0.18, 0.38) if active else Color(0.14, 0.1, 0.19))
+	Shapes.arc(_ci, p, r - 1, 0, TAU, 40, Icons.GOLD, 2.0, true)
+	var lens := p + Vector2(-4, -4)
 	Shapes.arc(_ci, lens, 9, 0, TAU, 24, Icons.GOLD, 3.0, true)
 	Shapes.line(_ci, lens + Vector2(7, 7), lens + Vector2(18, 18), Icons.GOLD, 5.0)
 	Shapes.line(_ci, lens + Vector2(-4, -3), lens + Vector2(-1, -6), Color(0.85, 0.77, 1.0), 2.0)
 	if active:
 		var pulse := 0.45 + 0.2 * sin(Time.get_ticks_msec() / 240.0)
-		Shapes.arc(_ci, INSPECT_POS, r + 5, 0, TAU, 40, Color(Icons.GOLD, pulse), 2.0, true)
+		Shapes.arc(_ci, p, r + 5, 0, TAU, 40, Color(Icons.GOLD, pulse), 2.0, true)
 
+
+func inspect_button_pos() -> Vector2:
+	return INSPECT_POS + Vector2(0, -100 * smoothstep(0.0, 1.0, float(game.inspect_out)))
+
+
+## Match the actual inspection hit zones: no empty offers, locked-away upgrades,
+## purses, reroll or fight buttons. Moving enemies follow their displayed position.
+func inspection_targets() -> Array[Rect2]:
+	var targets: Array[Rect2] = []
+	if not game.inspection_available():
+		return targets
+	if game.phase == game.Phase.PACK:
+		for i in game.offered_packs.size():
+			var forms: Array = game.pack_at(i).forms
+			for j in forms.size():
+				var r := pack_token_radius(forms.size()) + 6.0
+				targets.append(Rect2(pack_token_pos(i, j, forms.size()) - Vector2.ONE * r, Vector2.ONE * r * 2))
+	else:
+		var radius := Rules.BODY_RADIUS * Rules.CELL * Rules.BOARD_ZOOM + 7.0
+		for c in game.player.creatures:
+			var p: Vector2 = Rules.board_to_screen(Rules.cell_center(c.cell)) if c.is_fielded() else game.bench_slot_rect(c.slot).get_center()
+			targets.append(Rect2(p - Vector2.ONE * radius, Vector2.ONE * radius * 2))
+		for c in game.enemy.fielded():
+			var p: Vector2 = Rules.board_to_screen(game.enemy_display_position(c))
+			targets.append(Rect2(p - Vector2.ONE * radius, Vector2.ONE * radius * 2))
+		if game.ruleset.has(Ruleset.SHOP) and game.shop_out <= 0.0:
+			for i in Rules.SHOP_SIZE:
+				if game.player.offers[i] != "":
+					targets.append(offer_rect(i).grow(-3))
+		if game.shop_out <= 0.0 and game.scroll_open >= 1.0:
+			for i in Rules.WAND_UPGRADES.size():
+				if game.ruleset.allows_upgrade(Rules.WAND_UPGRADES[i]):
+					targets.append(upgrade_rect(i, game.ruleset).grow(-2))
+	return targets
+
+
+func _draw_inspection_targets() -> void:
+	if not game.inspecting or game.abandon_asked:
+		return
+	for rect in inspection_targets():
+		_draw_inspection_marker(rect)
+
+
+## A small floating vector lens identifies each tappable subject.
+func _draw_inspection_marker(rect: Rect2) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var ink := Color(Icons.GOLD, 0.725 + 0.175 * sin(t * 3.2))
+	var p := Vector2(rect.end.x - 7, rect.position.y + 3 + sin(t * 3.2) * 3)
+	Shapes.circle(_ci, p, 11, Color("24182e"))
+	Shapes.arc(_ci, p - Vector2(2, 2), 5, 0, TAU, 20, ink, 2.0, true)
+	Shapes.line(_ci, p + Vector2(2, 2), p + Vector2(7, 7), ink, 3.0)
 
 ## The way back to the map in a replayed duel, then, once asked, the paused
 ## duel under a dimmed screen with the island medallion, a check (back to the
@@ -1454,7 +1507,7 @@ func _draw_scroll_rod(y: float) -> void:
 
 ## Wand upgrade row under the mouse, or -1. Only on the settled, unrolled scroll.
 func hovered_upgrade() -> int:
-	if game.inspecting:
+	if game.inspecting or game.inspection_upgrade >= 0 or not game.inspection_info.is_empty():
 		return game.inspection_upgrade
 	if game.touch_input:
 		return -1
