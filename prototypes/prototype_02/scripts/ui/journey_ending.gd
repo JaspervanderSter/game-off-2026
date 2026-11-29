@@ -148,13 +148,17 @@ func _events(before: float) -> void:
 		_throw_old(_medallion_center(), Hud.MEDALLION_RADIUS)
 
 
+## The board trembles during the build-up, jolts at the impact, then settles
+## smoothly to rest within SHAKE_SETTLE seconds and stays still.
+const SHAKE_SETTLE := 1.2
+
+
 func _shake_amount() -> float:
 	var impact: float = IMPACT[island]
-	var after := 0.0
 	if t >= impact:
-		after = (6.0 if island == "forest" else 9.0) * exp(-(t - impact) * 5.0)
-	var build := 2.5 * _ramp(4.0, 6.0) if island == "school" else _b("shake") * _ramp(_b("lift1"), _b("build1"))
-	return maxf(build, after)
+		var settle := 1.0 - _ramp(impact, impact + SHAKE_SETTLE)
+		return (6.0 if island == "forest" else 9.0) * exp(-(t - impact) * 4.0) * settle * settle
+	return 2.5 * _ramp(4.0, 6.0) if island == "school" else _b("shake") * _ramp(_b("lift1"), _b("build1"))
 
 
 # --- Particles ---------------------------------------------------------------------------
