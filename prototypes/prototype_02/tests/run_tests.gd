@@ -2260,7 +2260,20 @@ func _test_difficulty() -> void:
 	game.add_child(game.battle)
 	game._finish_round()
 	check(game.journey.completed.is_empty(), "a defeat never completes a stage")
-	game._left_press(Hud.RESTART_POS)
+	check(game.hud.retry_offered() and not game.hud.retry_ready(), "a defeat offers a retry, landing just after")
+	game.hud.over_t = Hud.RETRY_POP_AT
+	game._left_press(game.hud.retry_pos())
+	_finish_transition(game)
+	check(game.phase == game.Phase.PACK and game.journey.selected == 0 and game.opponent == 0
+		and game.player.hp == game.player.max_hp and game.hud.visible and not game.map_screen.visible,
+		"retry fights the same opponent again from the team choice, without the map")
+	game.choose_pack(0)
+	game.player.hp = 0.5
+	game._on_battle_ended({"winner": 1, "survivors": 1})
+	game.battle = Battle.new()
+	game.add_child(game.battle)
+	game._finish_round()
+	game._left_press(game.hud.map_button_pos())
 	_finish_transition(game)
 	check(game.map_screen.visible, "the end-of-duel button returns to the map")
 	for index in Journey.stage_count():
@@ -2269,7 +2282,8 @@ func _test_difficulty() -> void:
 		game.choose_pack(0)
 		_finish_test_difficulty_win(game)
 		check(index in game.journey.completed, "winning stage %d saves completion" % index)
-		game._left_press(Hud.RESTART_POS)
+		check(not game.hud.retry_offered(), "a victory offers no retry")
+		game._left_press(game.hud.map_button_pos())
 		_finish_transition(game)
 	check(game.journey.available(1) and game.journey.available(4), "completed intermediate stages remain replayable")
 	check(game.journey.available(6), "the final seal remains replayable")

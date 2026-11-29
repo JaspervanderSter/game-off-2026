@@ -36,6 +36,7 @@ shell with its sources. Ordinary Web exports need no additional step. See
 | --- | --- |
 | Open the journey | Click the island medallion under the title (or Enter): the camera pans down to the islands. A click or key during the title's animation finishes it |
 | Return to the map after a duel | Click the island medallion under the crown or skull |
+| Retry a lost duel | Click the opponent's medallion with the gold circular-arrow badge, right of the island medallion under the skull: the same opponent again, from the team choice. Victories show no retry |
 | Pick a stage | Click an unlocked opponent on an island; Tab / arrow keys and Enter also work |
 | Return to the title | Esc on the map: the camera pans back up to the title |
 | Leave a replayed duel | Click the sky-blue island medallion in the top-left corner (or press Esc): the duel pauses under a green check (back to the map, or Enter) and a red cross (resume, or Esc). Only replays of beaten opponents show it |
@@ -142,7 +143,7 @@ journey (to a capture folder, never the player's save).
 ## Map and duel transition (21 November 2026)
 
 Going from the map into a duel, and back (the end-of-duel medallion or leaving
-a replay), cloud curtains cover the screen (`ScreenTransition`,
+a replay), or from a defeat straight into its retry, cloud curtains cover the screen (`ScreenTransition`,
 `scripts/ui/screen_transition.gd`, on its own canvas layer):
 three layers of clouds roll in from both sides over 0.65 s, the back ones
 smaller, slower and a shade darker, and meet in the middle; the screens swap

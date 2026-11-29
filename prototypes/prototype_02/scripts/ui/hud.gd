@@ -30,6 +30,7 @@ const FRIEZE_SLIDE := 0.45
 const FRIEZE_LINE := Color(0.42, 0.35, 0.28)
 const FRIEZE_DRAW := Color(0.55, 0.5, 0.45)
 const RESTART_POS := Vector2(640, 420)
+const END_BUTTON_RADIUS := 46.0 # the game-over screen's map and retry medallions
 # Abandoning a replayed duel: the island medallion in the top-left corner (or
 # Esc) pauses the duel under a confirmation with a check and a cross.
 const ABANDON_POS := Vector2(48, 42)
@@ -130,6 +131,10 @@ var harvest_coins: Array[Dictionary] = []
 var harvest_speed := 1.0
 var harvest_lesson := {} # {team, uid, gold, landed (harvest time)} while shown
 var victory := VictoryFx.new()
+## Seconds since the duel ended (0 outside the game-over screen).
+var over_t := 0.0
+const RETRY_POP_AT := 0.35 # the retry button lands this long after the defeat
+const RETRY_OFFSET := Vector2(74, 0) # retry right of RESTART_POS, the map button left
 var unlock_level := -1
 var unlock_time := 0.0
 var difficulty_halo: Texture2D
@@ -179,8 +184,11 @@ func _process(dt: float) -> void:
 	advance_round_frieze(dt)
 	if game.phase == game.Phase.OVER:
 		victory.advance(dt)
+		over_t += dt
 	elif game.phase == game.Phase.DIFFICULTY:
 		advance_difficulty_unlock(dt)
+	if game.phase != game.Phase.OVER:
+		over_t = 0.0
 	if game.phase == game.Phase.DIFFICULTY or game.phase == game.Phase.PACK:
 		_advance_choice_hover(dt)
 	else:
@@ -1676,8 +1684,69 @@ func _draw_game_over() -> void:
 	else:
 		Icons.skull(_ci, Vector2(640, 280), 95)
 	# Back to the journey map: the same island medallion as when leaving a replay.
-	var hovered := RESTART_POS.distance_to(get_global_mouse_position()) < 46
-	Icons.island_medallion(_ci, RESTART_POS, 46 * (ABANDON_HOVER_SCALE if hovered else 1.0), Time.get_ticks_msec() / 1000.0, hovered)
+	var at := map_button_pos()
+	var hovered := at.distance_to(get_global_mouse_position()) < END_BUTTON_RADIUS
+	Icons.island_medallion(_ci, at, END_BUTTON_RADIUS * (ABANDON_HOVER_SCALE if hovered else 1.0), Time.get_ticks_msec() / 1000.0, hovered)
+	if retry_offered():
+		_draw_retry()
+
+
+## True on the defeat screen of a journey duel, where the same opponent can be
+## fought again; a victory only leads back to the map.
+func retry_offered() -> bool:
+	return game.phase == game.Phase.OVER and game.player.hp <= 0 and game.journey.selected >= 0
+
+
+## True once the retry button has landed and answers clicks.
+func retry_ready() -> bool:
+	return retry_offered() and over_t >= RETRY_POP_AT
+
+
+## The island medallion: centred under the crown, left of the retry after a defeat.
+func map_button_pos() -> Vector2:
+	return RESTART_POS - RETRY_OFFSET if retry_offered() else RESTART_POS
+
+
+func retry_pos() -> Vector2:
+	return RESTART_POS + RETRY_OFFSET
+
+
+## Retry (playtest decision, 29 November 2026, chosen among four proposals): the
+## opponent who won, idling in a medallion like the HUD's, with a gold badge
+## whose circular arrow turns. It lands once with a small overshoot.
+func _draw_retry() -> void:
+	var k := over_t - RETRY_POP_AT
+	if k < 0.0:
+		return
+	var c := retry_pos()
+	var hot := retry_ready() and c.distance_to(get_global_mouse_position()) < END_BUTTON_RADIUS
+	var r := END_BUTTON_RADIUS * (1.0 - exp(-9.0 * k) * cos(13.0 * k)) * (ABANDON_HOVER_SCALE if hot else 1.0)
+	if r <= 1.0:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	var gold := Icons.GOLD.lightened(0.45) if hot else Icons.GOLD
+	var id: String = OpponentDB.get_opponent(game.opponent).id
+	Shapes.circle(_ci, c, r, Color(0.1, 0.075, 0.07))
+	Shapes.circle(_ci, c, r - 3, Color(Icons.team_color(1), 0.16))
+	Icons.opponent(_ci, id, c + Vector2(0, r * 0.06), r * 0.7, t)
+	Shapes.arc(_ci, c, r, 0, TAU, 40, Icons.team_color(1), 3.0, true)
+	Shapes.arc(_ci, c, r + 4, 0, TAU, 40, gold, 1.5, true)
+	var badge := c + Vector2.from_angle(PI * 0.25) * r * 0.92
+	Shapes.circle(_ci, badge, r * 0.36, Color(0.14, 0.1, 0.08))
+	Shapes.arc(_ci, badge, r * 0.36, 0, TAU, 24, gold, 2.0, true)
+	_turning_arrow(badge, r * 0.19, -PI * 0.5 - t * (3.0 if hot else 1.2), PI * 1.45, r * 0.07, gold)
+
+
+## A circular arrow round c at radius rad: its head at angle `head`, pointing
+## the way it turns (dir -1 counter-clockwise on screen), its tail `sweep` behind.
+func _turning_arrow(c: Vector2, rad: float, head: float, sweep: float, width: float, col: Color, dir := -1.0) -> void:
+	var tail := head - dir * sweep
+	Shapes.arc(_ci, c, rad, minf(head, tail), maxf(head, tail), 36, col, width, true)
+	var tip := c + Vector2.from_angle(head) * rad
+	var forward := Vector2.from_angle(head + PI * 0.5) * dir
+	var out := Vector2.from_angle(head)
+	_ci.draw_colored_polygon(PackedVector2Array([tip + forward * width * 1.9, tip + out * width * 1.35,
+		tip - out * width * 1.35]), col)
 
 
 ## Hover card: current form, its three possible outcomes with chances, and
